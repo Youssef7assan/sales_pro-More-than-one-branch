@@ -1,0 +1,384 @@
+@{
+    ViewData["Title"] = "لوحة تحكم الشركة";
+    var statistics = ViewData["CompanyStatistics"] as PesticideShop.Controllers.CompanyStatistics;
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-building me-2 text-primary"></i>
+                        لوحة تحكم الشركة
+                    </h2>
+                    <p class="text-muted mb-0">نظرة شاملة على جميع فروع الشركة</p>
+                </div>
+                <div>
+                    <span class="badge bg-success fs-6">
+                        <i class="fas fa-crown me-1"></i>
+                        مدير عام
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Total Branches -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-building text-primary fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي الفروع</h6>
+                            <h4 class="mb-0 text-primary">@statistics?.TotalBranches</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today Sales -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-calendar-day text-success fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">مبيعات اليوم</h6>
+                            <h4 class="mb-0 text-success">@statistics?.TodaySales.ToString("N0") جنيه</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- This Month Sales -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-info bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-chart-line text-info fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">مبيعات الشهر</h6>
+                            <h4 class="mb-0 text-info">@statistics?.ThisMonthSales.ToString("N0") جنيه</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Products -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-boxes text-warning fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي المنتجات</h6>
+                            <h4 class="mb-0 text-warning">@statistics?.TotalProducts</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Statistics -->
+    <div class="row g-4 mb-4">
+        <!-- Total Customers -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-secondary bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-users text-secondary fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي العملاء</h6>
+                            <h4 class="mb-0 text-secondary">@statistics?.TotalCustomers</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Invoices -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-dark bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-file-invoice text-dark fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي الفواتير</h6>
+                            <h4 class="mb-0 text-dark">@statistics?.TotalInvoices</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-danger bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-exclamation-triangle text-danger fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">منتجات قليلة المخزون</h6>
+                            <h4 class="mb-0 text-danger">@statistics?.LowStockProducts</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Invoices -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                                <i class="fas fa-clock text-warning fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">فواتير معلقة</h6>
+                            <h4 class="mb-0 text-warning">@statistics?.PendingInvoices</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Performing Branch -->
+    @if (statistics?.TopPerformingBranch != null)
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-trophy me-2 text-warning"></i>
+                            أفضل فرع أداءً هذا الشهر
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h4 class="text-primary mb-1">@statistics.TopPerformingBranch.BranchName</h4>
+                                <p class="text-muted mb-2">أعلى مبيعات في الشهر الحالي</p>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <span class="text-success fw-bold fs-5">@statistics.TopPerformingBranch.TotalSales.ToString("N0") جنيه</span>
+                                        <br><small class="text-muted">إجمالي المبيعات</small>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <span class="text-info fw-bold fs-5">@statistics.TopPerformingBranch.InvoiceCount</span>
+                                        <br><small class="text-muted">عدد الفواتير</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="bg-warning bg-opacity-10 rounded-3 p-4 d-inline-block">
+                                    <i class="fas fa-trophy text-warning" style="font-size: 3rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2 text-warning"></i>
+                        إجراءات سريعة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-lg-3 col-md-6">
+                            <a href="@Url.Action("BranchesComparison", "CompanyDashboard")" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
+                                <i class="fas fa-chart-bar fs-2 mb-2"></i>
+                                <span>مقارنة الفروع</span>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <a href="@Url.Action("AllProducts", "CompanyDashboard")" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
+                                <i class="fas fa-boxes fs-2 mb-2"></i>
+                                <span>جميع المنتجات</span>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <a href="@Url.Action("AllInvoices", "CompanyDashboard")" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
+                                <i class="fas fa-file-invoice fs-2 mb-2"></i>
+                                <span>جميع الفواتير</span>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <a href="@Url.Action("AllCustomers", "CompanyDashboard")" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">
+                                <i class="fas fa-users fs-2 mb-2"></i>
+                                <span>جميع العملاء</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4">
+        <!-- Company Sales Chart -->
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>
+                        مبيعات الشركة - آخر 30 يوم
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="companySalesChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Branches Performance Chart -->
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2 text-success"></i>
+                        أداء الفروع
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="branchesChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadCompanyCharts();
+        });
+
+        function loadCompanyCharts() {
+            $.get('@Url.Action("GetCompanyChartData", "CompanyDashboard")', function(response) {
+                if (response.success) {
+                    // Company Sales Chart
+                    const salesCtx = document.getElementById('companySalesChart').getContext('2d');
+                    new Chart(salesCtx, {
+                        type: 'line',
+                        data: {
+                            labels: response.data.dailySales.map(item => {
+                                const date = new Date(item.date);
+                                return date.toLocaleDateString('ar-EG');
+                            }),
+                            datasets: [{
+                                label: 'مبيعات الشركة (جنيه)',
+                                data: response.data.dailySales.map(item => item.sales),
+                                borderColor: 'rgb(75, 192, 192)',
+                                backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                                tension: 0.1,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return value.toLocaleString('ar-EG') + ' جنيه';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // Branches Performance Chart
+                    const branchesCtx = document.getElementById('branchesChart').getContext('2d');
+                    new Chart(branchesCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: response.data.branchSales.map(item => item.branchName),
+                            datasets: [{
+                                data: response.data.branchSales.map(item => item.sales),
+                                backgroundColor: [
+                                    '#FF6384',
+                                    '#36A2EB',
+                                    '#FFCE56',
+                                    '#4BC0C0',
+                                    '#9966FF',
+                                    '#FF9F40'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+}

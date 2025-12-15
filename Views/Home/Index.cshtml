@@ -1,0 +1,226 @@
+@{
+    ViewData["Title"] = "الرئيسية - Pharaonic";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                مرحباً بك في Pharaonic
+                            </h2>
+                            <p class="mb-0 opacity-75">نظام متكامل لإدارة متجر الملابس والأزياء</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        الإجراءات السريعة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a asp-controller="Cashier" asp-action="Index" class="btn btn-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center py-4">
+                                <span class="fw-bold">الكاشير</span>
+                                <small class="text-muted">بدء عملية بيع جديدة</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a asp-controller="Products" asp-action="Create" class="btn btn-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center py-4">
+                                <span class="fw-bold">إضافة منتج</span>
+                                <small class="text-muted">إضافة منتج جديد للمخزون</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a asp-controller="Customers" asp-action="Create" class="btn btn-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center py-4">
+                                <span class="fw-bold">إضافة عميل</span>
+                                <small class="text-muted">تسجيل عميل جديد</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a asp-controller="Invoices" asp-action="Index" class="btn btn-primary w-100 h-100 d-flex flex-column justify-content-center align-items-center py-4">
+                                <span class="fw-bold">الفواتير</span>
+                                <small class="text-muted">عرض وإدارة الفواتير</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Modules -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        إدارة المخزون
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary w-100">
+                                المنتجات
+                            </a>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <a asp-controller="Categories" asp-action="Index" class="btn btn-outline-primary w-100">
+                                التصنيفات
+                            </a>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-0">إدارة مخزون الملابس والأزياء وتنظيمها بسهولة</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        إدارة العملاء
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <a asp-controller="Customers" asp-action="Index" class="btn btn-outline-primary w-100">
+                                العملاء
+                            </a>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-primary w-100">
+                                الأوردرات
+                            </a>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-0">إدارة بيانات العملاء وسجل المعاملات</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports and Analytics -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        التقارير والإحصائيات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary w-100">
+                                لوحة التحكم
+                            </a>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <a asp-controller="DailyInventory" asp-action="Index" class="btn btn-outline-primary w-100">
+                                الجرد اليومي
+                            </a>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-0">عرض إحصائيات وتحليلات شاملة للنشاط</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        التقارير السنوية
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <a asp-controller="AnnualInventory" asp-action="Index" class="btn btn-outline-primary w-100">
+                                الجرد السنوي
+                            </a>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-0">إنشاء تقارير سنوية شاملة تحتوي على الجرد والمبيعات</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.opacity-75 {
+    opacity: 0.75;
+}
+
+.card {
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    border: none;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.btn {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+
+.btn-outline-primary {
+    border: 2px solid #667eea;
+    color: #667eea;
+}
+
+.btn-outline-primary:hover {
+    background: #667eea;
+    border-color: #667eea;
+    color: white;
+}
+
+.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+</style>

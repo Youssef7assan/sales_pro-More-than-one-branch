@@ -1,0 +1,184 @@
+@model PesticideShop.Models.AdminRegisterViewModel
+
+@{
+    ViewData["Title"] = "إنشاء حساب مدير عام";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient-primary text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-crown me-2"></i>
+                        إنشاء حساب مدير عام
+                    </h3>
+                    <p class="mb-0 mt-2">مدير النظام - جميع الصلاحيات</p>
+                </div>
+                <div class="card-body p-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>تم بنجاح:</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>خطأ:</strong> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+                    <!-- Super Admin Info -->
+                    <div class="alert alert-info border-0 mb-4">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-info-circle fa-2x text-info me-3 mt-1"></i>
+                            <div>
+                                <h6 class="alert-heading mb-2">👑 المدير العام - Super Admin</h6>
+                                <p class="mb-2">هذا الحساب سيملك جميع الصلاحيات التالية:</p>
+                                <ul class="mb-0 small">
+                                    <li>✅ إدارة جميع الفروع</li>
+                                    <li>✅ إنشاء وتعديل وحذف المستخدمين</li>
+                                    <li>✅ الوصول لجميع التقارير والإحصائيات</li>
+                                    <li>✅ إدارة النظام بالكامل</li>
+                                    <li>✅ صلاحيات غير محدودة</li>
+                                </ul>
+                </div>
+                    </div>
+                    </div>
+                    
+
+
+                    <!-- Quick Setup Form -->
+                    <form asp-action="Register" method="post" id="adminRegisterForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                        <div class="mb-3">
+                                    <label asp-for="Username" class="form-label fw-bold">
+                                        <i class="fas fa-user me-1"></i>
+                                        اسم المستخدم *
+                                    </label>
+                                    <input asp-for="Username" class="form-control form-control-lg" 
+                                           placeholder="مثال: admin, manager, superadmin" 
+                                           autocomplete="username" />
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                                    <small class="form-text text-muted">اسم المستخدم للدخول للنظام</small>
+                                </div>
+                        </div>
+                            <div class="col-md-6">
+                        <div class="mb-3">
+                                    <label asp-for="Email" class="form-label fw-bold">
+                                        <i class="fas fa-envelope me-1"></i>
+                                        البريد الإلكتروني *
+                                    </label>
+                                    <input asp-for="Email" type="email" class="form-control form-control-lg" 
+                                           placeholder="admin@company.com" 
+                                           autocomplete="email" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                                    <small class="form-text text-muted">يمكن استخدام أي بريد إلكتروني</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                        <div class="mb-3">
+                                    <label asp-for="Password" class="form-label fw-bold">
+                                        <i class="fas fa-lock me-1"></i>
+                                        كلمة المرور *
+                                    </label>
+                                    <div class="input-group">
+                                        <input asp-for="Password" type="password" class="form-control form-control-lg" 
+                                               placeholder="كلمة مرور قوية" 
+                                               autocomplete="new-password" 
+                                               id="password" />
+                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password')">
+                                            <i class="fas fa-eye" id="passwordIcon"></i>
+                                        </button>
+                                    </div>
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                                    <small class="form-text text-muted">8 أحرف على الأقل</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="ConfirmPassword" class="form-label fw-bold">
+                                        <i class="fas fa-lock me-1"></i>
+                                        تأكيد كلمة المرور *
+                                    </label>
+                                    <div class="input-group">
+                                        <input asp-for="ConfirmPassword" type="password" class="form-control form-control-lg" 
+                                               placeholder="أعد إدخال كلمة المرور" 
+                                               autocomplete="new-password" 
+                                               id="confirmPassword" />
+                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
+                                            <i class="fas fa-eye" id="confirmPasswordIcon"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                                    <small class="form-text text-muted">يجب أن تطابق كلمة المرور</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Setup Options -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-magic me-2"></i>
+                                    إعداد سريع
+                                </h6>
+                                <p class="card-text mb-3">اختر إعداد سريع أو املأ البيانات يدوياً:</p>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <button type="button" class="btn btn-outline-primary w-100" onclick="quickSetup('admin')">
+                                            <i class="fas fa-user-shield me-1"></i>
+                                            Admin
+                                        </button>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="button" class="btn btn-outline-success w-100" onclick="quickSetup('manager')">
+                                            <i class="fas fa-user-tie me-1"></i>
+                                            Manager
+                                        </button>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="button" class="btn btn-outline-warning w-100" onclick="quickSetup('superadmin')">
+                                            <i class="fas fa-crown me-1"></i>
+                                            SuperAdmin
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-crown me-2"></i>
+                                إنشاء حساب مدير عام
+                            </button>
+                            <a asp-action="Users" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-right me-1"></i>
+                                العودة لإدارة المستخدمين
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-setup.js"></script>
+    <script>
+        // Initialize form validation
+        setupFormValidation('adminRegisterForm');
+        autoFocusFirstField();
+    </script>
+}

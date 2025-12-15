@@ -1,0 +1,209 @@
+@model IEnumerable<PesticideShop.Models.Invoice>
+@{
+    ViewData["Title"] = "فواتير الفرع";
+    var branch = ViewData["Branch"] as PesticideShop.Models.Branch;
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">فواتير الفرع</h2>
+                    <p class="text-muted mb-0">فواتير فرع <strong>@branch?.Name</strong></p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index", "BranchDashboard")" class="btn btn-outline-secondary">العودة للوحة التحكم</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي الفواتير</h6>
+                            <h4 class="mb-0 text-primary">@Model.Count()</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">فواتير مكتملة</h6>
+                            <h4 class="mb-0 text-success">@Model.Count(i => i.Status == PesticideShop.Models.InvoiceStatus.Paid)</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">فواتير معلقة</h6>
+                            <h4 class="mb-0 text-warning">@Model.Count(i => i.Status == PesticideShop.Models.InvoiceStatus.Sent)</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-info bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي المبيعات</h6>
+                            <h4 class="mb-0 text-info">@Model.Sum(i => i.TotalAmount).ToString("N0") جنيه</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoices Table -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">قائمة الفواتير</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="invoicesTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>رقم الفاتورة</th>
+                                        <th>العميل</th>
+                                        <th>التاريخ</th>
+                                        <th>المبلغ الإجمالي</th>
+                                        <th>الحالة</th>
+                                        <th>طريقة الدفع</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var invoice in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="fw-medium">#@invoice.Id</span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-primary bg-opacity-10 rounded-2 p-2 me-2"></div>
+                                                    <div>
+                                                        <span class="fw-medium">@invoice.Customer?.Name</span>
+                                                        @if (!string.IsNullOrEmpty(invoice.Customer?.PhoneNumber))
+                                                        {
+                                                            <br><small class="text-muted">@invoice.Customer.PhoneNumber</small>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="fw-medium">@invoice.InvoiceDate.ToString("dd/MM/yyyy")</span>
+                                                <br><small class="text-muted">@invoice.InvoiceDate.ToString("HH:mm")</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success fw-bold">@invoice.TotalAmount.ToString("N0") جنيه</span>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    var statusClass = invoice.Status switch
+                                                    {
+                                                        PesticideShop.Models.InvoiceStatus.Paid => "badge bg-success",
+                                                        PesticideShop.Models.InvoiceStatus.Sent => "badge bg-warning",
+                                                        PesticideShop.Models.InvoiceStatus.Cancelled => "badge bg-danger",
+                                                        _ => "badge bg-secondary"
+                                                    };
+                                                    var statusText = invoice.Status switch
+                                                    {
+                                                        PesticideShop.Models.InvoiceStatus.Paid => "مدفوعة",
+                                                        PesticideShop.Models.InvoiceStatus.Sent => "مرسلة",
+                                                        PesticideShop.Models.InvoiceStatus.Cancelled => "ملغية",
+                                                        _ => "غير محدد"
+                                                    };
+                                                }
+                                                <span class="@statusClass">@statusText</span>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    var paymentClass = invoice.PaymentMethod switch
+                                                    {
+                                                        "نقدي" => "badge bg-success",
+                                                        "آجل" => "badge bg-warning",
+                                                        "أقساط" => "badge bg-info",
+                                                        "كاش" => "badge bg-success",
+                                                        "اجل" => "badge bg-warning",
+                                                        _ => "badge bg-secondary"
+                                                    };
+                                                    var paymentText = invoice.PaymentMethod ?? "غير محدد";
+                                                }
+                                                <span class="@paymentClass">@paymentText</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <h5 class="text-muted mt-3">لا توجد فواتير</h5>
+                            <p class="text-muted">لم يتم العثور على فواتير في هذا الفرع</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#invoicesTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/ar.json'
+                },
+                pageLength: 25,
+                order: [[2, 'desc']], // Sort by date descending
+                columnDefs: [
+                    { orderable: false, targets: [4, 5] }
+                ]
+            });
+        });
+    </script>
+}
+

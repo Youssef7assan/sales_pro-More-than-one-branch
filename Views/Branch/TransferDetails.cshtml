@@ -1,0 +1,749 @@
+@model PesticideShop.Models.BranchTransfer
+
+@{
+    ViewData["Title"] = "تفاصيل النقل";
+}
+
+<div class="page-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>📋 تفاصيل النقل</h1>
+                <p>عرض تفاصيل طلب النقل بين الفروع</p>
+            </div>
+            <div class="header-actions">
+                <a asp-action="Transfers" class="action-button secondary">
+                    ← العودة للقائمة
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transfer Details -->
+    <div class="details-section">
+        <div class="details-card">
+            <div class="card-header">
+                <h3>📦 معلومات النقل</h3>
+                <div class="status-badge @Model.Status.ToString().ToLower()">
+                    @Model.Status.ToString()
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>رقم النقل:</label>
+                        <span class="detail-value">#@Model.Id</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>تاريخ النقل:</label>
+                        <span class="detail-value">@Model.TransferDate.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>الحالة:</label>
+                        <span class="status-tag @Model.Status.ToString().ToLower()">
+                            @Model.Status.ToString()
+                        </span>
+                    </div>
+                    @if (Model.ApprovalDate.HasValue)
+                    {
+                        <div class="detail-item">
+                            <label>تاريخ الموافقة:</label>
+                            <span class="detail-value">@Model.ApprovalDate.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    }
+                    @if (Model.CompletionDate.HasValue)
+                    {
+                        <div class="detail-item">
+                            <label>تاريخ الإكمال:</label>
+                            <span class="detail-value">@Model.CompletionDate.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Information -->
+        <div class="details-card">
+            <div class="card-header">
+                <h3>📦 معلومات المنتج</h3>
+            </div>
+            <div class="card-content">
+                <div class="product-details">
+                    <div class="product-info">
+                        <div class="product-name">@Model.Product?.Name</div>
+                        <div class="product-code">كود المنتج: @Model.Product?.ProductCode</div>
+                        <div class="product-details-grid">
+                            <div class="product-detail">
+                                <label>اللون:</label>
+                                <span>@Model.Product?.Color</span>
+                            </div>
+                            <div class="product-detail">
+                                <label>الحجم:</label>
+                                <span>@Model.Product?.Size</span>
+                            </div>
+                            <div class="product-detail">
+                                <label>السعر:</label>
+                                <span>@Model.Product?.Price.ToString("N0") ج.م</span>
+                            </div>
+                            <div class="product-detail">
+                                <label>سعر التكلفة:</label>
+                                <span>@Model.Product?.CostPrice.ToString("N0") ج.م</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Branch Information -->
+        <div class="details-card">
+            <div class="card-header">
+                <h3>🏢 معلومات الفروع</h3>
+            </div>
+            <div class="card-content">
+                <div class="branch-details">
+                    <div class="branch-info from-branch">
+                        <div class="branch-label">الفرع المرسل:</div>
+                        <div class="branch-name">@Model.FromBranch?.Name</div>
+                        <div class="branch-code">كود: @Model.FromBranch?.Code</div>
+                    </div>
+                    <div class="transfer-arrow">→</div>
+                    <div class="branch-info to-branch">
+                        <div class="branch-label">الفرع المستقبل:</div>
+                        <div class="branch-name">@Model.ToBranch?.Name</div>
+                        <div class="branch-code">كود: @Model.ToBranch?.Code</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transfer Details -->
+        <div class="details-card">
+            <div class="card-header">
+                <h3>📊 تفاصيل النقل</h3>
+            </div>
+            <div class="card-content">
+                <div class="transfer-details-grid">
+                    <div class="transfer-detail">
+                        <label>الكمية المنقولة:</label>
+                        <span class="quantity-value">@Model.Quantity</span>
+                        <span class="quantity-unit">قطعة</span>
+                    </div>
+                    <div class="transfer-detail">
+                        <label>المنشئ:</label>
+                        <span class="user-value">@(Model.CreatedByUser?.UserName ?? "غير محدد")</span>
+                    </div>
+                    <div class="transfer-detail">
+                        <label>الملاحظات:</label>
+                        <span class="notes-value">@(string.IsNullOrEmpty(Model.Notes) ? "لا توجد ملاحظات" : Model.Notes)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Information -->
+        @if (Model.CreatedByUser != null || Model.ApprovedByUser != null)
+        {
+            <div class="details-card">
+                <div class="card-header">
+                    <h3>👤 معلومات المستخدمين</h3>
+                </div>
+                <div class="card-content">
+                    <div class="user-details-grid">
+                        @if (Model.CreatedByUser != null)
+                        {
+                            <div class="user-detail">
+                                <label>المنشئ:</label>
+                                <span>@Model.CreatedByUser.UserName</span>
+                            </div>
+                        }
+                        @if (Model.ApprovedByUser != null)
+                        {
+                            <div class="user-detail">
+                                <label>الموافق:</label>
+                                <span>@Model.ApprovedByUser.UserName</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Action Buttons -->
+        <div class="action-buttons-section">
+            @if (Model.Status == PesticideShop.Models.TransferStatus.Pending)
+            {
+                <button type="button" class="action-button success" onclick="approveTransfer(@Model.Id)">
+                    ✅ الموافقة على النقل
+                </button>
+                <button type="button" class="action-button danger" onclick="rejectTransfer(@Model.Id)">
+                    ❌ رفض النقل
+                </button>
+            }
+            else if (Model.Status == PesticideShop.Models.TransferStatus.Approved)
+            {
+                <button type="button" class="action-button primary" onclick="completeTransfer(@Model.Id)">
+                    ✅ إكمال النقل
+                </button>
+                <button type="button" class="action-button warning" onclick="cancelTransfer(@Model.Id)">
+                    ⏹️ إلغاء النقل
+                </button>
+            }
+            else if (Model.Status == PesticideShop.Models.TransferStatus.Completed)
+            {
+                <div class="completed-message">
+                    ✅ تم إكمال النقل بنجاح
+                </div>
+            }
+            else if (Model.Status == PesticideShop.Models.TransferStatus.Rejected)
+            {
+                <div class="rejected-message">
+                    ❌ تم رفض النقل
+                </div>
+            }
+            else if (Model.Status == PesticideShop.Models.TransferStatus.Cancelled)
+            {
+                <div class="cancelled-message">
+                    ⏹️ تم إلغاء النقل
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+.page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-title h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.header-title p {
+    margin: 10px 0 0 0;
+    opacity: 0.9;
+    font-size: 1.1rem;
+}
+
+.header-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.action-button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.action-button.secondary {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.3);
+}
+
+.action-button.secondary:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-2px);
+}
+
+.action-button.success {
+    background: #28a745;
+    color: white;
+}
+
+.action-button.danger {
+    background: #dc3545;
+    color: white;
+}
+
+.action-button.primary {
+    background: #007bff;
+    color: white;
+}
+
+.action-button.warning {
+    background: #ffc107;
+    color: #212529;
+}
+
+.action-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.details-section {
+    display: grid;
+    gap: 25px;
+}
+
+.details-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+    border: 1px solid #e9ecef;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 20px 25px;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h3 {
+    margin: 0;
+    color: #495057;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-badge.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-badge.approved {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-badge.rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.status-badge.completed {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-badge.cancelled {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.card-content {
+    padding: 25px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.detail-item label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.detail-value {
+    color: #495057;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.status-tag {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-tag.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-tag.approved {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-tag.rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.status-tag.completed {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-tag.cancelled {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.product-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.product-name {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #495057;
+}
+
+.product-code {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.product-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.product-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.product-detail label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.product-detail span {
+    color: #495057;
+    font-size: 16px;
+}
+
+.branch-details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.branch-info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.branch-label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.branch-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 5px;
+}
+
+.branch-code {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.transfer-arrow {
+    font-size: 2rem;
+    color: #007bff;
+    font-weight: bold;
+}
+
+.transfer-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.transfer-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.transfer-detail label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.quantity-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #007bff;
+}
+
+.quantity-unit {
+    color: #6c757d;
+    font-size: 14px;
+    margin-left: 5px;
+}
+
+.notes-value {
+    color: #495057;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.user-value {
+    color: #007bff;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.user-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.user-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.user-detail label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.user-detail span {
+    color: #495057;
+    font-size: 16px;
+}
+
+.action-buttons-section {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 30px;
+    background: #f8f9fa;
+    border-radius: 15px;
+    border: 2px dashed #dee2e6;
+}
+
+.completed-message,
+.rejected-message,
+.cancelled-message {
+    padding: 15px 30px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    text-align: center;
+}
+
+.completed-message {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.rejected-message {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.cancelled-message {
+    background: #e2e3e5;
+    color: #383d41;
+    border: 1px solid #d6d8db;
+}
+
+@@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .branch-details {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .transfer-arrow {
+        transform: rotate(90deg);
+    }
+    
+    .action-buttons-section {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+</style>
+
+<script>
+function approveTransfer(transferId) {
+    if (confirm('هل أنت متأكد من الموافقة على هذا النقل؟')) {
+        $.ajax({
+            url: '@Url.Action("ApproveTransfer", "Branch")',
+            type: 'POST',
+            data: { id: transferId },
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    showMessage('تم الموافقة على النقل بنجاح', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showMessage('حدث خطأ: ' + result.message, 'error');
+                }
+            },
+            error: function() {
+                showMessage('حدث خطأ في الاتصال بالخادم', 'error');
+            }
+        });
+    }
+}
+
+function rejectTransfer(transferId) {
+    if (confirm('هل أنت متأكد من رفض هذا النقل؟')) {
+        $.ajax({
+            url: '@Url.Action("RejectTransfer", "Branch")',
+            type: 'POST',
+            data: { id: transferId },
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    showMessage('تم رفض النقل بنجاح', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showMessage('حدث خطأ: ' + result.message, 'error');
+                }
+            },
+            error: function() {
+                showMessage('حدث خطأ في الاتصال بالخادم', 'error');
+            }
+        });
+    }
+}
+
+function completeTransfer(transferId) {
+    if (confirm('هل أنت متأكد من إكمال هذا النقل؟ سيتم نقل الكمية بين الفروع.')) {
+        $.ajax({
+            url: '@Url.Action("CompleteTransfer", "Branch")',
+            type: 'POST',
+            data: { id: transferId },
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    showMessage('تم إكمال النقل بنجاح', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showMessage('حدث خطأ: ' + result.message, 'error');
+                }
+            },
+            error: function() {
+                showMessage('حدث خطأ في الاتصال بالخادم', 'error');
+            }
+        });
+    }
+}
+
+function cancelTransfer(transferId) {
+    if (confirm('هل أنت متأكد من إلغاء هذا النقل؟')) {
+        $.ajax({
+            url: '@Url.Action("CancelTransfer", "Branch")',
+            type: 'POST',
+            data: { id: transferId },
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    showMessage('تم إلغاء النقل بنجاح', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showMessage('حدث خطأ: ' + result.message, 'error');
+                }
+            },
+            error: function() {
+                showMessage('حدث خطأ في الاتصال بالخادم', 'error');
+            }
+        });
+    }
+}
+
+function showMessage(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    // Remove existing alerts
+    $('.alert').remove();
+    
+    // Add new alert
+    $('.page-container').prepend(alertHtml);
+    
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+        $('.alert').fadeOut();
+    }, 5000);
+}
+</script>

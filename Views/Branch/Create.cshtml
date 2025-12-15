@@ -1,0 +1,157 @@
+@model PesticideShop.Models.Branch
+
+@{
+    ViewData["Title"] = "إضافة فرع جديد";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus me-2"></i>
+                        إضافة فرع جديد
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Name" class="form-label">
+                                        <i class="fas fa-building me-1"></i>
+                                        اسم الفرع
+                                    </label>
+                                    <input asp-for="Name" class="form-control" placeholder="أدخل اسم الفرع" />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Code" class="form-label">
+                                        <i class="fas fa-code me-1"></i>
+                                        كود الفرع
+                                    </label>
+                                    <input asp-for="Code" class="form-control" placeholder="أدخل كود الفرع" />
+                                    <span asp-validation-for="Code" class="text-danger"></span>
+                                    <small class="form-text text-muted">كود قصير فريد للفرع (مثل: MAIN, BR1, BR2)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="City" class="form-label">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        المدينة
+                                    </label>
+                                    <input asp-for="City" class="form-control" placeholder="أدخل اسم المدينة" />
+                                    <span asp-validation-for="City" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Phone" class="form-label">
+                                        <i class="fas fa-phone me-1"></i>
+                                        رقم الهاتف
+                                    </label>
+                                    <input asp-for="Phone" class="form-control" placeholder="أدخل رقم الهاتف" />
+                                    <span asp-validation-for="Phone" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label">
+                                <i class="fas fa-map me-1"></i>
+                                العنوان
+                            </label>
+                            <textarea asp-for="Address" class="form-control" rows="3" placeholder="أدخل العنوان التفصيلي"></textarea>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ManagerUserId" class="form-label">
+                                <i class="fas fa-user-tie me-1"></i>
+                                مدير الفرع
+                            </label>
+                            <select asp-for="ManagerUserId" class="form-select" asp-items="ViewBag.ManagerUsers">
+                                <option value="">اختر مدير الفرع (اختياري)</option>
+                            </select>
+                            <span asp-validation-for="ManagerUserId" class="text-danger"></span>
+                            <small class="form-text text-muted">يمكن تعيين مدير للفرع لاحقاً</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" checked />
+                                <label asp-for="IsActive" class="form-check-label">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    تفعيل الفرع
+                                </label>
+                            </div>
+                            <span asp-validation-for="IsActive" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-right me-1"></i>
+                                العودة للقائمة
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>
+                                حفظ الفرع
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Auto-generate code from name
+            $('#Name').on('input', function() {
+                var name = $(this).val();
+                if (name && !$('#Code').val()) {
+                    var code = name.replace(/\s+/g, '').toUpperCase().substring(0, 10);
+                    $('#Code').val(code);
+                }
+            });
+
+            // Form validation
+            $('form').on('submit', function(e) {
+                var isValid = true;
+                
+                // Check required fields
+                if (!$('#Name').val().trim()) {
+                    $('#Name').addClass('is-invalid');
+                    isValid = false;
+                } else {
+                    $('#Name').removeClass('is-invalid');
+                }
+                
+                if (!$('#Code').val().trim()) {
+                    $('#Code').addClass('is-invalid');
+                    isValid = false;
+                } else {
+                    $('#Code').removeClass('is-invalid');
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('يرجى ملء جميع الحقول المطلوبة');
+                }
+            });
+        });
+    </script>
+}

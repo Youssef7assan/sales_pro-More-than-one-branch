@@ -1,0 +1,228 @@
+@model PesticideShop.Models.AdminRegisterViewModel
+
+@{
+    ViewData["Title"] = "إعداد النظام لأول مرة";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Pharaonic</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/all.min.css">
+    <link rel="icon" href="~/image/icon.ico" type="image/png" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .setup-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo-section {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .logo-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .quick-setup-btn {
+            border-radius: 10px;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-setup-btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid d-flex align-items-center justify-content-center min-vh-100">
+        <div class="row w-100">
+            <div class="col-md-8 col-lg-6 mx-auto">
+                <div class="setup-card">
+                    <!-- Logo Section -->
+                    <div class="logo-section">
+                        <div class="logo-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <h2 class="text-primary mb-2">Pharaonic System</h2>
+                        <p class="text-muted">نظام إدارة المبيدات والأسمدة</p>
+                    </div>
+
+                    <div class="px-4 pb-4">
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <i class="fas fa-check-circle me-2"></i>
+                                @TempData["SuccessMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                @TempData["ErrorMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        <!-- Welcome Message -->
+                        <div class="alert alert-info border-0 mb-4">
+                            <h5 class="alert-heading">
+                                <i class="fas fa-rocket me-2"></i>
+                                مرحباً بك في Pharaonic System!
+                            </h5>
+                            <p class="mb-2">هذا هو الإعداد الأول للنظام. ستحتاج لإنشاء حساب المدير العام:</p>
+                            <ul class="mb-0 small">
+                                <li>✅ سيحصل على جميع الصلاحيات</li>
+                                <li>✅ سيدير جميع الفروع</li>
+                                <li>✅ سينشئ المستخدمين الآخرين</li>
+                            </ul>
+                        </div>
+
+                        <!-- Setup Form -->
+                        <form asp-action="FirstTimeSetup" method="post" id="firstTimeSetupForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="Username" class="form-label fw-bold">
+                                            <i class="fas fa-user me-1"></i>
+                                            اسم المستخدم *
+                                        </label>
+                                        <input asp-for="Username" class="form-control" 
+                                               placeholder="مثال: admin" 
+                                               autocomplete="username" />
+                                        <span asp-validation-for="Username" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="Email" class="form-label fw-bold">
+                                            <i class="fas fa-envelope me-1"></i>
+                                            البريد الإلكتروني *
+                                        </label>
+                                        <input asp-for="Email" type="email" class="form-control" 
+                                               placeholder="admin@pharaonic.com" 
+                                               autocomplete="email" />
+                                        <span asp-validation-for="Email" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="Password" class="form-label fw-bold">
+                                            <i class="fas fa-lock me-1"></i>
+                                            كلمة المرور *
+                                        </label>
+                                        <input asp-for="Password" type="password" class="form-control" 
+                                               placeholder="كلمة مرور قوية" 
+                                               autocomplete="new-password" />
+                                        <span asp-validation-for="Password" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="ConfirmPassword" class="form-label fw-bold">
+                                            <i class="fas fa-lock me-1"></i>
+                                            تأكيد كلمة المرور *
+                                        </label>
+                                        <input asp-for="ConfirmPassword" type="password" class="form-control" 
+                                               placeholder="أعد إدخال كلمة المرور" 
+                                               autocomplete="new-password" />
+                                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Setup Options -->
+                            <div class="card bg-light mb-4">
+                                <div class="card-body text-center">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-magic me-2"></i>
+                                        إعداد سريع
+                                    </h6>
+                                    <p class="card-text mb-3">اختر إعداد سريع أو املأ البيانات يدوياً:</p>
+                                    <div class="d-flex justify-content-center flex-wrap">
+                                        <button type="button" class="btn btn-outline-primary quick-setup-btn" onclick="quickSetup('admin')">
+                                            <i class="fas fa-user-shield me-1"></i>
+                                            Admin
+                                        </button>
+                                        <button type="button" class="btn btn-outline-success quick-setup-btn" onclick="quickSetup('manager')">
+                                            <i class="fas fa-user-tie me-1"></i>
+                                            Manager
+                                        </button>
+                                        <button type="button" class="btn btn-outline-warning quick-setup-btn" onclick="quickSetup('superadmin')">
+                                            <i class="fas fa-crown me-1"></i>
+                                            SuperAdmin
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-rocket me-2"></i>
+                                    بدء النظام - إنشاء المدير العام
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin-setup.js"></script>
+    <script>
+        // Initialize form validation for first time setup
+        setupFormValidation('firstTimeSetupForm');
+        autoFocusFirstField();
+    </script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+@{
+    ViewData["Title"] = "إحصائيات الفرع";
+    var statistics = ViewData["Statistics"] as PesticideShop.Controllers.DetailedBranchStatistics;
+    var branch = ViewData["Branch"] as PesticideShop.Models.Branch;
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">إحصائيات الفرع</h2>
+                    <p class="text-muted mb-0">إحصائيات مفصلة لفرع <strong>@branch?.Name</strong></p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index", "BranchDashboard")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-right me-1"></i>
+                        العودة للوحة التحكم
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Basic Statistics -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">مبيعات الأسبوع</h6>
+                            <h4 class="mb-0 text-primary">@statistics?.WeeklySales.ToString("N0") جنيه</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">متوسط قيمة الطلب</h6>
+                            <h4 class="mb-0 text-success">@statistics?.AverageOrderValue.ToString("N0") جنيه</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-info bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي المنتجات</h6>
+                            <h4 class="mb-0 text-info">@statistics?.BasicStats.TotalProducts</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي العملاء</h6>
+                            <h4 class="mb-0 text-warning">@statistics?.BasicStats.TotalCustomers</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <!-- Sales Chart -->
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">مبيعات آخر 30 يوم</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Categories Chart -->
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">توزيع المنتجات</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoriesChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Products and Recent Invoices -->
+    <div class="row g-4">
+        <!-- Top Products -->
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-trophy me-2 text-warning"></i>
+                        أفضل المنتجات مبيعاً
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (statistics?.TopProducts?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>المنتج</th>
+                                        <th>الكمية المباعة</th>
+                                        <th>الإيرادات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var product in statistics.TopProducts.Take(10))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-primary bg-opacity-10 rounded-2 p-2 me-2"></div>
+                                                    <span class="fw-medium">@product.ProductName</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@product.TotalSold</span>
+                                            </td>
+                                            <td>
+                                                <span class="text-success fw-medium">@product.TotalRevenue.ToString("N0") جنيه</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-bar text-muted fs-1 mb-3"></i>
+                            <p class="text-muted">لا توجد بيانات متاحة</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Invoices -->
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">آخر الفواتير</h5>
+                </div>
+                <div class="card-body">
+                    @if (statistics?.RecentInvoices?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الفاتورة</th>
+                                        <th>العميل</th>
+                                        <th>المبلغ</th>
+                                        <th>التاريخ</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var invoice in statistics.RecentInvoices.Take(10))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="fw-medium">#@invoice.Id</span>
+                                            </td>
+                                            <td>@invoice.CustomerName</td>
+                                            <td>
+                                                <span class="text-success fw-medium">@invoice.TotalAmount.ToString("N0") جنيه</span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">@invoice.InvoiceDate.ToString("dd/MM/yyyy")</small>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    var statusClass = invoice.Status switch
+                                                    {
+                                                        PesticideShop.Models.InvoiceStatus.Paid => "badge bg-success",
+                                                        PesticideShop.Models.InvoiceStatus.Sent => "badge bg-warning",
+                                                        PesticideShop.Models.InvoiceStatus.Cancelled => "badge bg-danger",
+                                                        _ => "badge bg-secondary"
+                                                    };
+                                                    var statusText = invoice.Status switch
+                                                    {
+                                                        PesticideShop.Models.InvoiceStatus.Paid => "مدفوعة",
+                                                        PesticideShop.Models.InvoiceStatus.Sent => "مرسلة",
+                                                        PesticideShop.Models.InvoiceStatus.Cancelled => "ملغية",
+                                                        _ => "غير محدد"
+                                                    };
+                                                }
+                                                <span class="@statusClass">@statusText</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-file-invoice text-muted fs-1 mb-3"></i>
+                            <p class="text-muted">لا توجد فواتير متاحة</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function() {
+            loadCharts();
+        });
+
+        function loadCharts() {
+            // Load sales chart
+            $.get('@Url.Action("GetBranchChartData", "BranchDashboard")', function(response) {
+                if (response.success) {
+                    // Sales Chart
+                    const salesCtx = document.getElementById('salesChart').getContext('2d');
+                    new Chart(salesCtx, {
+                        type: 'line',
+                        data: {
+                            labels: response.data.dailySales.map(item => {
+                                const date = new Date(item.date);
+                                return date.toLocaleDateString('ar-EG');
+                            }),
+                            datasets: [{
+                                label: 'المبيعات (جنيه)',
+                                data: response.data.dailySales.map(item => item.sales),
+                                borderColor: 'rgb(75, 192, 192)',
+                                backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                                tension: 0.1,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return value.toLocaleString('ar-EG') + ' جنيه';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // Categories Chart
+                    const categoriesCtx = document.getElementById('categoriesChart').getContext('2d');
+                    new Chart(categoriesCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: response.data.productCategories.map(item => item.category),
+                            datasets: [{
+                                data: response.data.productCategories.map(item => item.count),
+                                backgroundColor: [
+                                    '#FF6384',
+                                    '#36A2EB',
+                                    '#FFCE56',
+                                    '#4BC0C0',
+                                    '#9966FF',
+                                    '#FF9F40'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+}

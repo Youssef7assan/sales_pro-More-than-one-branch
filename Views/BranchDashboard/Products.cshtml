@@ -1,0 +1,196 @@
+@model IEnumerable<PesticideShop.Models.Product>
+@{
+    ViewData["Title"] = "منتجات الفرع";
+    var branch = ViewData["Branch"] as PesticideShop.Models.Branch;
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">منتجات الفرع</h2>
+                    <p class="text-muted mb-0">منتجات فرع <strong>@branch?.Name</strong></p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index", "BranchDashboard")" class="btn btn-outline-secondary">العودة للوحة التحكم</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">إجمالي المنتجات</h6>
+                            <h4 class="mb-0 text-primary">@Model.Count()</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-success bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">متوفر في المخزون</h6>
+                            <h4 class="mb-0 text-success">@Model.Count(p => p.Quantity > 0)</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-3"></div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">قليل المخزون</h6>
+                            <h4 class="mb-0 text-warning">@Model.Count(p => p.Quantity <= 10 && p.Quantity > 0)</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-danger bg-opacity-10 rounded-3 p-3">
+                               
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted mb-1">نفد من المخزون</h6>
+                            <h4 class="mb-0 text-danger">@Model.Count(p => p.Quantity == 0)</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                       
+                        قائمة المنتجات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="productsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>المنتج</th>
+                                        <th>التصنيف</th>
+                                        <th>السعر</th>
+                                        <th>الكمية</th>
+                                        <th>حالة المخزون</th>
+                                        <th>تاريخ الإضافة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var product in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-primary bg-opacity-10 rounded-2 p-2 me-2">
+                                                        \
+                                                    </div>
+                                                    <div>
+                                                        <span class="fw-medium">@product.Name</span>
+                                                        @if (!string.IsNullOrEmpty(product.Notes))
+                                                        {
+                                                            <br><small class="text-muted">@product.Notes</small>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary">@product.Category?.Name</span>
+                                            </td>
+                                            <td>
+                                                <span class="text-success fw-bold">@product.Price.ToString("N0") جنيه</span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-medium">@product.Quantity</span>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    var stockStatus = product.Quantity switch
+                                                    {
+                                                        0 => ("badge bg-danger", "نفد من المخزون"),
+                                                        <= 10 => ("badge bg-warning", "قليل المخزون"),
+                                                        _ => ("badge bg-success", "متوفر")
+                                                    };
+                                                }
+                                                <span class="@stockStatus.Item1">@stockStatus.Item2</span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">@product.DateAdded.ToString("dd/MM/yyyy")</small>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                           
+                            <h5 class="text-muted mt-3">لا توجد منتجات</h5>
+                            <p class="text-muted">لم يتم العثور على منتجات في هذا الفرع</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#productsTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/ar.json'
+                },
+                pageLength: 25,
+                order: [[0, 'asc']],
+                columnDefs: [
+                    { orderable: false, targets: [4] }
+                ]
+            });
+        });
+    </script>
+}
+

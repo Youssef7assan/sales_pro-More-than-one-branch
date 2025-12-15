@@ -1,0 +1,369 @@
+@model IEnumerable<PesticideShop.Models.UserPermissionViewModel>
+
+@{
+    ViewData["Title"] = "إدارة صلاحيات المستخدمين";
+}
+
+<div class="page-container">
+    <!-- Enhanced Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>👥 إدارة صلاحيات المستخدمين</h1>
+                <p>عرض وإدارة صلاحيات جميع المستخدمين في النظام</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="refreshUsersBtn" class="action-button info" onclick="refreshUsersData()">
+                    🔄 تحديث البيانات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Dashboard -->
+    <div class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <h3>إجمالي المستخدمين</h3>
+                    <div class="stat-value">@Model.Count()</div>
+                    <div class="stat-label">مستخدم</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👑</div>
+                <div class="stat-content">
+                    <h3>المديرين العامين</h3>
+                    <div class="stat-value">@Model.Count(u => u.UserType == PesticideShop.Models.BranchUserType.SuperAdmin)</div>
+                    <div class="stat-label">مدير عام</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏢</div>
+                <div class="stat-content">
+                    <h3>مديري الفروع</h3>
+                    <div class="stat-value">@Model.Count(u => u.UserType == PesticideShop.Models.BranchUserType.BranchManager)</div>
+                    <div class="stat-label">مدير فرع</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-content">
+                    <h3>الكاشيرات</h3>
+                    <div class="stat-value">@Model.Count(u => u.UserType == PesticideShop.Models.BranchUserType.Cashier)</div>
+                    <div class="stat-label">كاشير</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <h3>المحاسبين</h3>
+                    <div class="stat-value">@Model.Count(u => u.UserType == PesticideShop.Models.BranchUserType.Accountant)</div>
+                    <div class="stat-label">محاسب</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👤</div>
+                <div class="stat-content">
+                    <h3>المستخدمين العاديين</h3>
+                    <div class="stat-value">@Model.Count(u => u.UserType == PesticideShop.Models.BranchUserType.RegularUser)</div>
+                    <div class="stat-label">مستخدم عادي</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Search and Filter Section -->
+    <div class="search-section">
+        <div class="search-card">
+            <div class="card-header">
+                <h3>🔍 البحث والتصفية</h3>
+            </div>
+            <div class="card-content">
+                <div class="search-controls">
+                    <div class="search-row">
+                        <div class="search-item">
+                            <input type="text" id="userSearch" placeholder="ابحث في المستخدمين..." class="search-input" />
+                        </div>
+                        <div class="filter-item">
+                            <select id="userTypeFilter" class="form-select">
+                                <option value="">جميع أنواع المستخدمين</option>
+                                <option value="SuperAdmin">مدير عام</option>
+                                <option value="BranchManager">مدير فرع</option>
+                                <option value="Cashier">كاشير</option>
+                                <option value="Accountant">محاسب</option>
+                                <option value="Supervisor">مشرف</option>
+                                <option value="RegularUser">مستخدم عادي</option>
+                            </select>
+                        </div>
+                        <div class="search-actions">
+                            <button type="button" id="clearFilters" class="action-button secondary">🔄 إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Users Table -->
+    @if (Model.Any())
+    {
+        <div class="table-section">
+            <div class="section-header">
+                <h3>👥 قائمة المستخدمين</h3>
+                <div class="table-controls">
+                    <span class="total-count">إجمالي المستخدمين: @Model.Count()</span>
+                    <div class="table-actions">
+                        <button type="button" id="exportTable" class="action-button info" title="تصدير الجدول">
+                            📊 تصدير
+                        </button>
+                        <button type="button" id="printTable" class="action-button secondary" title="طباعة الجدول">
+                            🖨️ طباعة
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="data-table" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th data-sortable="true" class="name-header">👤 اسم المستخدم</th>
+                            <th data-sortable="true" class="email-header">📧 البريد الإلكتروني</th>
+                            <th data-sortable="true" class="type-header">🎭 نوع المستخدم</th>
+                            <th data-sortable="true" class="branch-header">🏢 الفرع</th>
+                            <th data-sortable="true" class="created-header">📅 تاريخ الإنشاء</th>
+                            <th data-sortable="true" class="lastlogin-header">🕒 آخر دخول</th>
+                            <th class="actions-header">🔧 الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr data-usertype="@user.UserType.ToString()" 
+                                data-name="@user.Username"
+                                data-email="@user.Email">
+                                <td class="name-cell">
+                                    <div class="user-info">
+                                        <strong>@user.Username</strong>
+                                    </div>
+                                </td>
+                                <td class="email-cell">
+                                    <span class="email-value">@user.Email</span>
+                                </td>
+                                <td class="type-cell">
+                                    <span class="user-type-badge @GetUserTypeBadgeClass(user.UserType)">
+                                        @GetUserTypeDisplayName(user.UserType)
+                                    </span>
+                                </td>
+                                <td class="branch-cell">
+                                    <span class="branch-name">@user.BranchName</span>
+                                </td>
+                                <td class="created-cell">
+                                    <span class="date-value">@user.CreatedAt.ToString("yyyy-MM-dd")</span>
+                                </td>
+                                <td class="lastlogin-cell">
+                                    <span class="date-value">@(user.LastLogin?.ToString("yyyy-MM-dd") ?? "لم يسجل دخول")</span>
+                                </td>
+                                <td class="actions-cell">
+                                    <div class="action-buttons">
+                                        <a asp-action="Details" asp-route-userId="@user.Id" 
+                                           class="action-button info" title="عرض التفاصيل">
+                                            👁️
+                                        </a>
+                                        <a asp-action="Edit" asp-route-userId="@user.Id" 
+                                           class="action-button warning" title="تعديل الصلاحيات">
+                                            ✏️
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <h3>لا توجد مستخدمين</h3>
+            <p>لم يتم العثور على أي مستخدمين في النظام</p>
+        </div>
+    }
+</div>
+
+@functions {
+    string GetUserTypeBadgeClass(PesticideShop.Models.BranchUserType userType)
+    {
+        return userType switch
+        {
+            PesticideShop.Models.BranchUserType.SuperAdmin => "user-type-superadmin",
+            PesticideShop.Models.BranchUserType.BranchManager => "user-type-branchmanager",
+            PesticideShop.Models.BranchUserType.Cashier => "user-type-cashier",
+            PesticideShop.Models.BranchUserType.Accountant => "user-type-accountant",
+            PesticideShop.Models.BranchUserType.Supervisor => "user-type-supervisor",
+            PesticideShop.Models.BranchUserType.RegularUser => "user-type-regular",
+            _ => "user-type-regular"
+        };
+    }
+
+    string GetUserTypeDisplayName(PesticideShop.Models.BranchUserType userType)
+    {
+        return userType switch
+        {
+            PesticideShop.Models.BranchUserType.SuperAdmin => "مدير عام",
+            PesticideShop.Models.BranchUserType.BranchManager => "مدير فرع",
+            PesticideShop.Models.BranchUserType.Cashier => "كاشير",
+            PesticideShop.Models.BranchUserType.Accountant => "محاسب",
+            PesticideShop.Models.BranchUserType.Supervisor => "مشرف",
+            PesticideShop.Models.BranchUserType.RegularUser => "مستخدم عادي",
+            _ => "غير محدد"
+        };
+    }
+}
+
+<style>
+    /* User Type Badge Styles */
+    .user-type-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .user-type-superadmin { background: #dc3545; }
+    .user-type-branchmanager { background: #007bff; }
+    .user-type-cashier { background: #28a745; }
+    .user-type-accountant { background: #6f42c1; }
+    .user-type-supervisor { background: #fd7e14; }
+    .user-type-regular { background: #6c757d; }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 5px;
+        justify-content: center;
+    }
+
+    .action-button {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .action-button.info { background: #17a2b8; color: white; }
+    .action-button.warning { background: #ffc107; color: #212529; }
+    .action-button.secondary { background: #6c757d; color: white; }
+
+    .action-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        color: white;
+        text-decoration: none;
+    }
+
+    /* Table Cell Styles */
+    .user-info strong {
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .email-value {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .branch-name {
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .date-value {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Initialize DataTable
+            const table = $('#usersTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.7/i18n/ar.json"
+                },
+                "order": [[0, "asc"]],
+                "pageLength": 25,
+                "responsive": true,
+                "dom": 'Bfrtip',
+                "buttons": [
+                    {
+                        extend: 'excel',
+                        text: '📊 تصدير Excel',
+                        className: 'btn btn-success'
+                    },
+                    {
+                        extend: 'pdf',
+                        text: '📄 تصدير PDF',
+                        className: 'btn btn-danger'
+                    },
+                    {
+                        extend: 'print',
+                        text: '🖨️ طباعة',
+                        className: 'btn btn-info'
+                    }
+                ]
+            });
+
+            // Search functionality
+            $('#userSearch').on('keyup', function() {
+                table.search(this.value).draw();
+            });
+
+            // User type filter
+            $('#userTypeFilter').on('change', function() {
+                const filterValue = this.value;
+                if (filterValue === '') {
+                    table.column(2).search('').draw();
+                } else {
+                    table.column(2).search('^' + filterValue + '$', true, false).draw();
+                }
+            });
+
+            // Clear filters
+            $('#clearFilters').on('click', function() {
+                $('#userSearch').val('');
+                $('#userTypeFilter').val('');
+                table.search('').columns().search('').draw();
+            });
+
+            // Export functionality
+            $('#exportTable').on('click', function() {
+                const table = $('#usersTable').DataTable();
+                table.button('.buttons-excel').trigger();
+            });
+
+            // Print functionality
+            $('#printTable').on('click', function() {
+                const table = $('#usersTable').DataTable();
+                table.button('.buttons-print').trigger();
+            });
+        });
+
+        function refreshUsersData() {
+            window.location.reload();
+        }
+    </script>
+}

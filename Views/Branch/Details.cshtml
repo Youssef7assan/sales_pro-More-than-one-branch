@@ -1,0 +1,266 @@
+@model PesticideShop.Models.Branch
+
+@{
+    ViewData["Title"] = "تفاصيل الفرع";
+    var statistics = ViewData["Statistics"] as PesticideShop.Services.BranchStatistics;
+    var recentActivity = ViewData["RecentActivity"] as IEnumerable<PesticideShop.Models.ActivityLog>;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-building me-2"></i>
+                            تفاصيل الفرع: @Model.Name
+                        </h4>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light me-2">
+                                <i class="fas fa-edit me-1"></i>
+                                تعديل
+                            </a>
+                            <a asp-action="Index" class="btn btn-outline-light">
+                                <i class="fas fa-arrow-right me-1"></i>
+                                العودة
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Branch Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                معلومات الفرع
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">اسم الفرع:</label>
+                                        <p class="form-control-plaintext">@Model.Name</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">كود الفرع:</label>
+                                        <p class="form-control-plaintext">
+                                            <span class="badge bg-secondary fs-6">@Model.Code</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">المدينة:</label>
+                                        <p class="form-control-plaintext">@(Model.City ?? "غير محدد")</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">رقم الهاتف:</label>
+                                        <p class="form-control-plaintext">@(Model.Phone ?? "غير محدد")</p>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">العنوان:</label>
+                                        <p class="form-control-plaintext">@(Model.Address ?? "غير محدد")</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">مدير الفرع:</label>
+                                        <p class="form-control-plaintext">
+                                            @if (Model.Manager != null)
+                                            {
+                                                <span class="text-success">
+                                                    <i class="fas fa-user-tie me-1"></i>
+                                                    @Model.Manager.UserName
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">غير محدد</span>
+                                            }
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">حالة الفرع:</label>
+                                        <p class="form-control-plaintext">
+                                            @if (Model.IsActive)
+                                            {
+                                                <span class="badge bg-success fs-6">
+                                                    <i class="fas fa-check-circle me-1"></i>
+                                                    نشط
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger fs-6">
+                                                    <i class="fas fa-times-circle me-1"></i>
+                                                    غير نشط
+                                                </span>
+                                            }
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">تاريخ الإنشاء:</label>
+                                        <p class="form-control-plaintext">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">آخر تحديث:</label>
+                                        <p class="form-control-plaintext">@(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "لم يتم التحديث")</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-building fa-4x text-primary mb-3"></i>
+                                    <h5 class="card-title">@Model.Name</h5>
+                                    <p class="card-text text-muted">@Model.Code</p>
+                                    <div class="d-grid gap-2">
+                                        <a asp-action="ManageUsers" asp-route-id="@Model.Id" class="btn btn-primary">
+                                            <i class="fas fa-users me-1"></i>
+                                            إدارة المستخدمين
+                                        </a>
+                                        <a asp-action="Transfers" class="btn btn-outline-primary">
+                                            <i class="fas fa-exchange-alt me-1"></i>
+                                            نقل المخزون
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    @if (statistics != null)
+                    {
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-chart-bar me-2"></i>
+                                    إحصائيات الفرع (آخر 30 يوم)
+                                </h5>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-boxes fa-2x mb-2"></i>
+                                        <h4>@statistics.TotalProducts</h4>
+                                        <p class="mb-0">المنتجات</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-users fa-2x mb-2"></i>
+                                        <h4>@statistics.TotalCustomers</h4>
+                                        <p class="mb-0">العملاء</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-receipt fa-2x mb-2"></i>
+                                        <h4>@statistics.TotalInvoices</h4>
+                                        <p class="mb-0">الفواتير</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-money-bill-wave fa-2x mb-2"></i>
+                                        <h4>@statistics.TotalSales.ToString("C")</h4>
+                                        <p class="mb-0">المبيعات</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                                        <h4>@statistics.TotalProfit.ToString("C")</h4>
+                                        <p class="mb-0">الربح</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-percentage fa-2x mb-2"></i>
+                                        <h4>@statistics.ProfitMargin.ToString("F1")%</h4>
+                                        <p class="mb-0">هامش الربح</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-exchange-alt fa-2x mb-2"></i>
+                                        <h4>@statistics.TotalTransactions</h4>
+                                        <p class="mb-0">المعاملات</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Recent Activity -->
+                    @if (recentActivity != null && recentActivity.Any())
+                    {
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-history me-2"></i>
+                                    النشاط الأخير
+                                </h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>الإجراء</th>
+                                                <th>النوع</th>
+                                                <th>التفاصيل</th>
+                                                <th>التاريخ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var activity in recentActivity)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span class="badge bg-primary">@activity.Action</span>
+                                                    </td>
+                                                    <td>@activity.EntityType</td>
+                                                    <td>@activity.Details</td>
+                                                    <td>@activity.Timestamp.ToString("dd/MM/yyyy HH:mm")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

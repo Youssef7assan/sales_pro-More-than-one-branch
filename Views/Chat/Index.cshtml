@@ -1,0 +1,421 @@
+@model List<PesticideShop.Models.ViewModels.ConversationViewModel>
+
+@{
+    ViewData["Title"] = "الدردشة";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Chat List Sidebar -->
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-comments"></i> المحادثات</h5>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createConversationModal">
+                        <i class="fas fa-plus"></i> محادثة جديدة
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush" id="conversationsList">
+                        @if (Model.Any())
+                        {
+                            @foreach (var conversation in Model)
+                            {
+                                <a href="@Url.Action("Conversation", new { id = conversation.Id })" 
+                                   class="list-group-item list-group-item-action conversation-item @(ViewBag.CurrentConversationId == conversation.Id ? "active" : "")"
+                                   data-conversation-id="@conversation.Id">
+                                    <div class="d-flex w-100 justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                @if (conversation.IsGroup)
+                                                {
+                                                    <i class="fas fa-users text-primary"></i>
+                                                    @conversation.Title
+                                                }
+                                                else
+                                                {
+                                                    <i class="fas fa-user text-success"></i>
+                                                    @conversation.OtherParticipantName
+                                                }
+                                            </h6>
+                                            @if (conversation.LastMessage != null)
+                                            {
+                                                <p class="mb-1 text-muted small">
+                                                    @if (conversation.LastMessage.IsFromCurrentUser)
+                                                    {
+                                                        <span>أنت: </span>
+                                                    }
+                                                    @if (conversation.LastMessage.MessageType == "text")
+                                                    {
+                                                        @(conversation.LastMessage.Body?.Length > 50 ? conversation.LastMessage.Body.Substring(0, 50) + "..." : conversation.LastMessage.Body)
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fas fa-paperclip"></i>
+                                                        @conversation.LastMessage.MessageType
+                                                    }
+                                                </p>
+                                            }
+                                            else
+                                            {
+                                                <p class="mb-1 text-muted small">لا توجد رسائل</p>
+                                            }
+                                        </div>
+                                        <div class="text-end">
+                                            @if (conversation.LastMessage != null)
+                                            {
+                                                <small class="text-muted">@conversation.LastMessage.SentAt.ToString("HH:mm")</small>
+                                            }
+                                            @if (conversation.UnreadCount > 0)
+                                            {
+                                                <span class="badge bg-primary rounded-pill ms-1">@conversation.UnreadCount</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">لا توجد محادثات</h5>
+                                <p class="text-muted">ابدأ محادثة جديدة مع زملائك</p>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createConversationModal">
+                                    <i class="fas fa-plus"></i> محادثة جديدة
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="col-md-8">
+            <div class="card h-100">
+                <div class="card-header text-center">
+                    <h5 class="mb-0 text-muted">
+                        <i class="fas fa-comment-dots"></i> اختر محادثة للبدء
+                    </h5>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <div class="text-center">
+                        <i class="fas fa-comments fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">مرحباً بك في نظام الدردشة</h4>
+                        <p class="text-muted">اختر محادثة من القائمة الجانبية أو أنشئ محادثة جديدة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Conversation Modal -->
+<div class="modal fade" id="createConversationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> محادثة جديدة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createConversationForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">نوع المحادثة</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="IsGroup" value="false" id="privateChat" checked>
+                            <label class="form-check-label" for="privateChat">
+                                <i class="fas fa-user"></i> محادثة خاصة
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="IsGroup" value="true" id="groupChat">
+                            <label class="form-check-label" for="groupChat">
+                                <i class="fas fa-users"></i> محادثة جماعية
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3" id="titleGroup" style="display: none;">
+                        <label for="conversationTitle" class="form-label">اسم المحادثة</label>
+                        <input type="text" class="form-control" id="conversationTitle" name="Title" placeholder="أدخل اسم المحادثة">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="participants" class="form-label">المشاركون</label>
+                        <select class="form-select" id="participants" name="ParticipantIds" multiple required>
+                            <option value="">جاري تحميل المستخدمين...</option>
+                        </select>
+                        <div class="form-text">اضغط Ctrl لاختيار عدة مستخدمين</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> إنشاء المحادثة
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        /* Fix modal display issues */
+        .modal {
+            z-index: 1055 !important;
+        }
+        
+        .modal-backdrop {
+            z-index: 1050 !important;
+        }
+        
+        .modal-content {
+            background-color: white !important;
+            color: #333 !important;
+        }
+        
+        .modal-header {
+            background-color: #f8f9fa !important;
+            border-bottom: 1px solid #dee2e6 !important;
+        }
+        
+        .modal-body {
+            background-color: white !important;
+            color: #333 !important;
+        }
+        
+        .modal-footer {
+            background-color: #f8f9fa !important;
+            border-top: 1px solid #dee2e6 !important;
+        }
+        
+        .form-label {
+            color: #333 !important;
+            font-weight: 500;
+        }
+        
+        .form-control, .form-select {
+            background-color: white !important;
+            color: #333 !important;
+            border: 1px solid #ced4da !important;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #86b7fe !important;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
+        }
+        
+        .form-check-label {
+            color: #333 !important;
+        }
+        
+        .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%) !important;
+        }
+        
+        /* Additional modal fixes */
+        .modal.show {
+            display: block !important;
+        }
+        
+        .modal.fade .modal-dialog {
+            transition: transform 0.3s ease-out;
+            transform: translate(0, -50px);
+        }
+        
+        .modal.show .modal-dialog {
+            transform: none;
+        }
+        
+        /* Ensure modal is above everything */
+        .modal {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 1055 !important;
+        }
+        
+        .modal-dialog {
+            position: relative !important;
+            width: auto !important;
+            margin: 0.5rem !important;
+            pointer-events: none !important;
+        }
+        
+        .modal-content {
+            position: relative !important;
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            pointer-events: auto !important;
+            background-color: #fff !important;
+            background-clip: padding-box !important;
+            border: 1px solid rgba(0, 0, 0, 0.2) !important;
+            border-radius: 0.3rem !important;
+            outline: 0 !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/js/chat.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Handle conversation type change
+            $('input[name="IsGroup"]').change(function() {
+                if ($(this).val() === 'true') {
+                    $('#titleGroup').show();
+                    $('#conversationTitle').prop('required', true);
+                } else {
+                    $('#titleGroup').hide();
+                    $('#conversationTitle').prop('required', false);
+                    $('#conversationTitle').val(''); // Clear title for private chats
+                }
+            });
+
+            // Load users for participants dropdown
+            loadUsers();
+
+            // Handle form submission
+            $('#createConversationForm').submit(function(e) {
+                e.preventDefault();
+                createConversation();
+            });
+
+            // Fix modal display issues
+            $('#createConversationModal').on('show.bs.modal', function () {
+                // Ensure modal is visible
+                $(this).css('display', 'block');
+                $(this).addClass('show');
+                $('body').addClass('modal-open');
+                
+                // Create backdrop
+                if (!$('.modal-backdrop').length) {
+                    $('body').append('<div class="modal-backdrop fade show"></div>');
+                }
+                
+                // Load users when modal opens
+                loadUsers();
+                
+                // Reset form
+                $('#createConversationForm')[0].reset();
+                $('#titleGroup').hide();
+                $('#conversationTitle').prop('required', false);
+            });
+
+            $('#createConversationModal').on('hide.bs.modal', function () {
+                // Clean up
+                $(this).removeClass('show');
+                $('body').removeClass('modal-open');
+                $('.modal-backdrop').remove();
+            });
+        });
+
+        function loadUsers() {
+            // Show loading state
+            $('#participants').html('<option value="">جاري تحميل المستخدمين...</option>');
+            
+            $.ajax({
+                url: '@Url.Action("GetUsers", "Chat")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success && response.data && response.data.length > 0) {
+                        let options = '<option value="">اختر المستخدمين...</option>';
+                        response.data.forEach(function(user) {
+                            options += `<option value="${user.id}">${user.displayName}</option>`;
+                        });
+                        $('#participants').html(options);
+                    } else {
+                        $('#participants').html('<option value="">لا يوجد مستخدمين متاحين</option>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error loading users:', error);
+                    $('#participants').html('<option value="">خطأ في تحميل المستخدمين</option>');
+                }
+            });
+        }
+
+        function createConversation() {
+            const formData = {
+                Title: $('#conversationTitle').val() || '',
+                IsGroup: $('input[name="IsGroup"]:checked').val() === 'true',
+                ParticipantIds: $('#participants').val() || []
+            };
+
+            // Validate required fields
+            if (!formData.ParticipantIds || formData.ParticipantIds.length === 0) {
+                alert('يرجى اختيار مشارك واحد على الأقل');
+                $('#participants').focus();
+                return;
+            }
+
+            if (formData.IsGroup && (!formData.Title || formData.Title.trim() === '')) {
+                alert('يرجى إدخال اسم المحادثة الجماعية');
+                $('#conversationTitle').focus();
+                return;
+            }
+
+            // For private chats, ensure only one participant is selected
+            if (!formData.IsGroup && formData.ParticipantIds.length > 1) {
+                alert('المحادثة الخاصة تتطلب مشارك واحد فقط');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = $('#createConversationForm button[type="submit"]');
+            const originalText = submitBtn.text();
+            submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> جاري الإنشاء...');
+
+            $.ajax({
+                url: '@Url.Action("CreateConversation", "Chat")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    if (response.success) {
+                        // Close modal
+                        $('#createConversationModal').modal('hide');
+                        
+                        // Show success message
+                        alert(response.message);
+                        
+                        // Redirect to conversation or reload page
+                        if (response.redirectUrl) {
+                            window.location.href = response.redirectUrl;
+                        } else {
+                            location.reload();
+                        }
+                    } else {
+                        alert('حدث خطأ: ' + (response.message || 'خطأ غير معروف'));
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error creating conversation:', error);
+                    console.error('Response:', xhr.responseText);
+                    
+                    let errorMessage = 'حدث خطأ في إنشاء المحادثة';
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        if (response.message) {
+                            errorMessage = response.message;
+                        }
+                    } catch (e) {
+                        // Use default error message
+                    }
+                    
+                    alert(errorMessage);
+                },
+                complete: function() {
+                    // Reset button state
+                    submitBtn.prop('disabled', false).text(originalText);
+                }
+            });
+        }
+    </script>
+}

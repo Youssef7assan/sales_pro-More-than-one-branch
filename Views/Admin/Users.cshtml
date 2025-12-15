@@ -1,0 +1,728 @@
+@model List<PesticideShop.Models.UserPermissionViewModel>
+
+@{
+    ViewData["Title"] = "إدارة المستخدمين";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-users me-2"></i>
+                            إدارة المستخدمين والصلاحيات
+                        </h4>
+                        <div>
+                            <a asp-action="CreateDefaultBranch" class="btn btn-warning btn-sm me-2">
+                                <i class="fas fa-building me-1"></i>
+                                إنشاء فرع افتراضي
+                            </a>
+                            <a asp-action="Register" class="btn btn-light btn-sm">
+                                <i class="fas fa-plus me-1"></i>
+                                إضافة مستخدم جديد
+                </a>
+            </div>
+        </div>
+    </div>
+                <div class="card-body">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (TempData["InfoMessage"] != null)
+                    {
+                        <div class="alert alert-info alert-dismissible fade show" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            @TempData["InfoMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (Model != null && Model.Any() && Model.All(u => u.BranchName == "غير محدد"))
+                    {
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>تحذير:</strong> لا توجد فروع في النظام! المستخدمون لا يملكون صلاحيات للوصول لأي فرع.
+                            <br>
+                            <a asp-action="CreateDefaultBranch" class="btn btn-warning btn-sm mt-2">
+                                <i class="fas fa-building me-1"></i>
+                                إنشاء فرع افتراضي الآن
+                            </a>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+                    }
+
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>اسم المستخدم</th>
+                                        <th>البريد الإلكتروني</th>
+                                        <th>نوع المستخدم</th>
+                                        <th>الفرع</th>
+                                        <th>الحالة</th>
+                                        <th>تاريخ الإنشاء</th>
+                                        <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                                    @for (int i = 0; i < Model.Count; i++)
+                                    {
+                                        var user = Model[i];
+                                        <tr>
+                                            <td>@(i + 1)</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                        <i class="fas fa-user text-white"></i>
+                                                    </div>
+                                                    <strong>@user.Username</strong>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-envelope me-1 text-muted"></i>
+                                                @user.Email
+                                            </td>
+                                            <td>
+                                                @{
+                                                    var badgeClass = user.UserType switch
+                                                    {
+                                                        PesticideShop.Models.BranchUserType.SuperAdmin => "badge bg-danger",
+                                                        PesticideShop.Models.BranchUserType.BranchManager => "badge bg-warning",
+                                                        PesticideShop.Models.BranchUserType.Cashier => "badge bg-info",
+                                                        PesticideShop.Models.BranchUserType.Accountant => "badge bg-success",
+                                                        PesticideShop.Models.BranchUserType.Supervisor => "badge bg-secondary",
+                                                        _ => "badge bg-light text-dark"
+                                                    };
+                                                    
+                                                    var userTypeText = user.UserType switch
+                                                    {
+                                                        PesticideShop.Models.BranchUserType.SuperAdmin => "مدير عام",
+                                                        PesticideShop.Models.BranchUserType.BranchManager => "مدير فرع",
+                                                        PesticideShop.Models.BranchUserType.Cashier => "كاشير",
+                                                        PesticideShop.Models.BranchUserType.Accountant => "محاسب",
+                                                        PesticideShop.Models.BranchUserType.Supervisor => "مشرف",
+                                                        _ => "مستخدم عادي"
+                                                    };
+                                                }
+                                                <span class="@badgeClass">
+                                                    <i class="fas fa-user-shield me-1"></i>
+                                                    @userTypeText
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-building me-1 text-muted"></i>
+                                                @user.BranchName
+                                            </td>
+                                            <td>
+                                                @if (user.IsActive)
+                                                {
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-check-circle me-1"></i>
+                                                        نشط
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">
+                                                        <i class="fas fa-times-circle me-1"></i>
+                                                        غير نشط
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar me-1"></i>
+                                                    @user.CreatedAt.ToString("yyyy/MM/dd")
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                            onclick="editUser('@user.Id')" title="تعديل">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-warning" 
+                                                            onclick="changePermissions('@user.Id')" title="تغيير الصلاحيات">
+                                                        <i class="fas fa-key"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                            onclick="deleteUser('@user.Id', '@user.Username')" title="حذف">
+                                                        <i class="fas fa-trash"></i>
+                                            </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+        </div>
+    }
+    else
+    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">لا يوجد مستخدمين مسجلين</h5>
+                            <p class="text-muted">ابدأ بإنشاء أول مستخدم في النظام</p>
+                            <a asp-action="Register" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>
+                                إضافة مستخدم جديد
+                            </a>
+        </div>
+    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel">تعديل المستخدم</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId" name="userId" />
+                    <div class="mb-3">
+                        <label for="editUsername" class="form-label">اسم المستخدم</label>
+                        <input type="text" class="form-control" id="editUsername" name="username" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="editEmail" class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-control" id="editEmail" name="email" required />
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="saveUserEdit()">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Permissions Modal -->
+<div class="modal fade" id="permissionsModal" tabindex="-1" aria-labelledby="permissionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="permissionsModalLabel">تغيير الصلاحيات</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="permissionsForm">
+                    <input type="hidden" id="permissionsUserId" name="userId" />
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="userType" class="form-label">نوع المستخدم</label>
+                                <select class="form-select" id="userType" name="userType" required onchange="toggleAdvancedPermissions()">
+                                    <option value="">اختر نوع المستخدم</option>
+                                    <option value="0">مدير عام</option>
+                                    <option value="1">مدير فرع</option>
+                                    <option value="2">كاشير</option>
+                                    <option value="3">محاسب</option>
+                                    <option value="4">مشرف</option>
+                                    <option value="5">مستخدم عادي</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="userBranch" class="form-label">الفرع الرئيسي</label>
+                                <select class="form-select" id="userBranch" name="branchId" required>
+                                    <option value="">اختر الفرع الرئيسي</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Permissions Section (Only for SuperAdmin) -->
+                    <div id="advancedPermissionsSection" style="display: none;">
+                        <hr>
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-cog me-2"></i>
+                            الصلاحيات المتقدمة (للمدير العام فقط)
+                        </h6>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="canAccessAllBranches" name="canAccessAllBranches">
+                                <label class="form-check-label" for="canAccessAllBranches">
+                                    <strong>الوصول لجميع الفروع</strong>
+                                    <small class="text-muted d-block">يسمح للمدير العام برؤية جميع الفروع في لوحة تحكم الشركة</small>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="specificBranchesSection">
+                            <label class="form-label">الفروع الإضافية المسموح بالوصول إليها</label>
+                            <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                                <div id="branchesCheckboxes">
+                                    <!-- Branches will be loaded here -->
+                                </div>
+                            </div>
+                            <small class="text-muted">اختر الفروع الإضافية التي يمكن للمدير العام الوصول إليها</small>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="saveAdvancedPermissions()">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+<style>
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .table th {
+            border-top: none;
+    font-weight: 600;
+}
+
+        .badge {
+            font-size: 0.75em;
+        }
+        
+        .btn-group .btn {
+            margin: 0 2px;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.1);
+        }
+        
+        /* Modal fixes */
+        .modal {
+            z-index: 1055 !important;
+        }
+        
+        .modal-backdrop {
+            z-index: 1050 !important;
+        }
+        
+        .modal-dialog {
+            z-index: 1056 !important;
+        }
+        
+        .modal-content {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            border-bottom: 1px solid #dee2e6;
+            background-color: #f8f9fa;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #dee2e6;
+            background-color: #f8f9fa;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            line-height: 1;
+            color: #000;
+            text-shadow: 0 1px 0 #fff;
+            opacity: 0.5;
+        }
+        
+        .btn-close:hover {
+            opacity: 0.75;
+}
+</style>
+}
+
+@section Scripts {
+<script>
+        function editUser(userId) {
+            // Get user data and populate modal
+            const row = $(`button[onclick*="${userId}"]`).closest('tr');
+            const username = row.find('td:nth-child(2) strong').text();
+            const email = row.find('td:nth-child(3)').text().trim();
+            
+            $('#editUserId').val(userId);
+            $('#editUsername').val(username);
+            $('#editEmail').val(email);
+            
+            // Show modal with proper initialization
+            const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+            modal.show();
+        }
+
+        function changePermissions(userId) {
+            console.log('Opening permissions modal for user:', userId);
+            $('#permissionsUserId').val(userId);
+            
+            // Load branches
+            loadBranches();
+            
+            // Show modal with proper initialization
+            const modalElement = document.getElementById('permissionsModal');
+            if (modalElement) {
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+                console.log('Modal shown successfully');
+            } else {
+                console.error('Modal element not found');
+                showToast('error', 'لم يتم العثور على نافذة الصلاحيات');
+            }
+        }
+
+        function deleteUser(userId, username) {
+            if (confirm(`هل أنت متأكد من حذف المستخدم "${username}"؟`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("DeleteUser", "Admin")';
+                
+                const csrfToken = document.createElement('input');
+                csrfToken.type = 'hidden';
+                csrfToken.name = '__RequestVerificationToken';
+                csrfToken.value = $('input[name="__RequestVerificationToken"]').val();
+                
+                const userIdInput = document.createElement('input');
+                userIdInput.type = 'hidden';
+                userIdInput.name = 'userId';
+                userIdInput.value = userId;
+                
+                form.appendChild(csrfToken);
+                form.appendChild(userIdInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function saveUserEdit() {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("EditUser", "Admin")';
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '__RequestVerificationToken';
+            csrfToken.value = $('input[name="__RequestVerificationToken"]').val();
+            
+            const userIdInput = document.createElement('input');
+            userIdInput.type = 'hidden';
+            userIdInput.name = 'userId';
+            userIdInput.value = $('#editUserId').val();
+            
+            const usernameInput = document.createElement('input');
+            usernameInput.type = 'hidden';
+            usernameInput.name = 'username';
+            usernameInput.value = $('#editUsername').val();
+            
+            const emailInput = document.createElement('input');
+            emailInput.type = 'hidden';
+            emailInput.name = 'email';
+            emailInput.value = $('#editEmail').val();
+            
+            form.appendChild(csrfToken);
+            form.appendChild(userIdInput);
+            form.appendChild(usernameInput);
+            form.appendChild(emailInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function savePermissions() {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("ChangePermissions", "Admin")';
+            
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = '__RequestVerificationToken';
+            csrfToken.value = $('input[name="__RequestVerificationToken"]').val();
+            
+            const userIdInput = document.createElement('input');
+            userIdInput.type = 'hidden';
+            userIdInput.name = 'userId';
+            userIdInput.value = $('#permissionsUserId').val();
+            
+            const userTypeInput = document.createElement('input');
+            userTypeInput.type = 'hidden';
+            userTypeInput.name = 'userType';
+            userTypeInput.value = $('#userType').val();
+            
+            const branchIdInput = document.createElement('input');
+            branchIdInput.type = 'hidden';
+            branchIdInput.name = 'branchId';
+            branchIdInput.value = $('#userBranch').val();
+            
+            form.appendChild(csrfToken);
+            form.appendChild(userIdInput);
+            form.appendChild(userTypeInput);
+            form.appendChild(branchIdInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function loadBranches() {
+            // Load branches via AJAX
+            $.get('@Url.Action("GetBranches", "Admin")')
+                .done(function(data) {
+                    console.log('Branches loaded:', data);
+                    const select = $('#userBranch');
+                    select.empty();
+                    select.append('<option value="">اختر الفرع الرئيسي</option>');
+                    
+                    if (data && Array.isArray(data)) {
+                        data.forEach(function(branch) {
+                            select.append(`<option value="${branch.id}">${branch.name}</option>`);
+                        });
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Error loading branches:', error);
+                    console.error('Response:', xhr.responseText);
+                    showToast('error', 'حدث خطأ أثناء تحميل الفروع: ' + error);
+                });
+        }
+
+        function toggleAdvancedPermissions() {
+            const userType = $('#userType').val();
+            const advancedSection = $('#advancedPermissionsSection');
+            
+            if (userType === '0') { // SuperAdmin
+                advancedSection.show();
+                loadUserBranches();
+            } else {
+                advancedSection.hide();
+            }
+        }
+
+        function loadUserBranches() {
+            const userId = $('#permissionsUserId').val();
+            console.log('Loading user branches for userId:', userId);
+            if (!userId) return;
+
+            $.get('@Url.Action("GetUserBranches", "Admin")', { userId: userId })
+                .done(function(response) {
+                    console.log('User branches response:', response);
+                    if (response.success) {
+                        $('#canAccessAllBranches').prop('checked', response.canAccessAll);
+                        
+                        const branchesContainer = $('#branchesCheckboxes');
+                        branchesContainer.empty();
+                        
+                        if (response.branches && Array.isArray(response.branches)) {
+                            response.branches.forEach(function(branch) {
+                                const checkbox = $(`
+                                    <div class="form-check">
+                                        <input class="form-check-input branch-checkbox" type="checkbox" 
+                                               id="branch_${branch.id}" value="${branch.id}" 
+                                               ${branch.selected ? 'checked' : ''}>
+                                        <label class="form-check-label" for="branch_${branch.id}">
+                                            ${branch.name}
+                                        </label>
+                                    </div>
+                                `);
+                                branchesContainer.append(checkbox);
+                            });
+                        }
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Error loading user branches:', error);
+                    console.error('Response:', xhr.responseText);
+                    showToast('error', 'حدث خطأ أثناء تحميل فروع المستخدم: ' + error);
+                });
+        }
+
+        function saveAdvancedPermissions() {
+            console.log('Starting saveAdvancedPermissions...');
+            
+            const userId = $('#permissionsUserId').val();
+            const userType = parseInt($('#userType').val());
+            const branchId = parseInt($('#userBranch').val());
+            const canAccessAllBranches = $('#canAccessAllBranches').is(':checked');
+            
+            console.log('Form data:', {
+                userId: userId,
+                userType: userType,
+                branchId: branchId,
+                canAccessAllBranches: canAccessAllBranches
+            });
+            
+            console.log('Individual values:');
+            console.log('- userId:', userId, typeof userId);
+            console.log('- userType:', userType, typeof userType);
+            console.log('- branchId:', branchId, typeof branchId);
+            console.log('- canAccessAllBranches:', canAccessAllBranches, typeof canAccessAllBranches);
+            
+            // Validate required fields
+            console.log('Validating required fields...');
+            if (!userId || userType === null || userType === undefined || !branchId) {
+                console.log('Validation failed - missing required fields');
+                console.log('userId:', userId, 'userType:', userType, 'branchId:', branchId);
+                showToast('error', 'يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            console.log('Validation passed - all required fields present');
+            
+            let additionalBranchIds = null;
+            console.log('Processing additional branch IDs...');
+            if (!canAccessAllBranches) {
+                console.log('User cannot access all branches, collecting specific branches...');
+                const selectedBranches = [];
+                $('.branch-checkbox:checked').each(function() {
+                    selectedBranches.push(parseInt($(this).val()));
+                });
+                additionalBranchIds = JSON.stringify(selectedBranches);
+                console.log('Additional branch IDs:', additionalBranchIds);
+            } else {
+                console.log('User can access all branches, no additional IDs needed');
+            }
+
+            // Get CSRF token
+            const token = $('input[name="__RequestVerificationToken"]').val();
+            console.log('CSRF Token:', token);
+            
+            const requestData = {
+                userId: userId,
+                userType: userType,
+                branchId: branchId,
+                canAccessAllBranches: canAccessAllBranches,
+                additionalBranchIds: additionalBranchIds,
+                __RequestVerificationToken: token
+            };
+            
+            console.log('Request data being sent:', requestData);
+            console.log('AJAX URL:', '@Url.Action("ChangePermissionsAdvanced", "Admin")');
+            console.log('About to make AJAX request...');
+            
+            $.ajax({
+                url: '@Url.Action("ChangePermissionsAdvanced", "Admin")',
+                type: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                data: requestData,
+                success: function(response) {
+                    console.log('Save permissions response:', response);
+                    if (response.success) {
+                        showToast('success', response.message);
+                        $('#permissionsModal').modal('hide');
+                        location.reload();
+                    } else {
+                        showToast('error', response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error saving permissions:', error);
+                    console.error('Response:', xhr.responseText);
+                    showToast('error', 'حدث خطأ أثناء حفظ الصلاحيات: ' + error);
+                }
+            });
+        }
+
+        // Toast notification function
+        function showToast(type, message) {
+            const toastContainer = $('#toast-container');
+            if (toastContainer.length === 0) {
+                $('body').append('<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;"></div>');
+            }
+
+            const toastId = 'toast-' + Date.now();
+            const toastClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            const iconClass = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast ${toastClass} text-white" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header ${toastClass} text-white border-0">
+                        <i class="${iconClass} me-2"></i>
+                        <strong class="me-auto">${type === 'success' ? 'نجح' : 'خطأ'}</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            $('#toast-container').append(toastHtml);
+            
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement, {
+                autohide: true,
+                delay: 5000
+            });
+            
+            toast.show();
+            
+            // Remove toast element after it's hidden
+            toastElement.addEventListener('hidden.bs.toast', function() {
+                $(this).remove();
+            });
+        }
+
+        // Add CSRF token to all forms and initialize modals
+        $(document).ready(function() {
+            if ($('input[name="__RequestVerificationToken"]').length === 0) {
+                const token = $('meta[name="__RequestVerificationToken"]').attr('content');
+                if (token) {
+                    $('body').append(`<input type="hidden" name="__RequestVerificationToken" value="${token}" />`);
+                }
+            }
+            
+            // Initialize modals
+            $('#editUserModal').on('hidden.bs.modal', function () {
+                $(this).find('form')[0].reset();
+            });
+            
+            $('#permissionsModal').on('hidden.bs.modal', function () {
+                $(this).find('form')[0].reset();
+            });
+            
+            // Prevent modal from closing when clicking outside
+            $('#editUserModal').modal({
+                backdrop: 'static',
+                keyboard: false
+            });
+            
+            $('#permissionsModal').modal({
+                backdrop: 'static',
+                keyboard: false
+            });
+        });
+</script>
+}ذ30    ذ1  +61ذ

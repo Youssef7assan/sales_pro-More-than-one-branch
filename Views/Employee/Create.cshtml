@@ -1,0 +1,125 @@
+@model PesticideShop.Models.Employee
+
+@{
+    ViewData["Title"] = "إضافة موظف جديد";
+    var activeBranchId = ViewBag.ActiveBranchId as int?;
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">إضافة موظف جديد</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Name" class="form-label">الاسم *</label>
+                                <input asp-for="Name" class="form-control" placeholder="أدخل اسم الموظف" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PhoneNumber" class="form-label">رقم التليفون *</label>
+                                <input asp-for="PhoneNumber" class="form-control" placeholder="أدخل رقم التليفون" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="AdditionalPhone" class="form-label">رقم تليفون إضافي</label>
+                                <input asp-for="AdditionalPhone" class="form-control" placeholder="رقم تليفون إضافي (اختياري)" />
+                                <span asp-validation-for="AdditionalPhone" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Age" class="form-label">السن *</label>
+                                <input asp-for="Age" type="number" class="form-control" min="18" max="70" placeholder="السن" />
+                                <span asp-validation-for="Age" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="JobTitle" class="form-label">الوظيفة *</label>
+                                <input asp-for="JobTitle" class="form-control" placeholder="مثال: كاشير، مدير، محاسب" />
+                                <span asp-validation-for="JobTitle" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Shift" class="form-label">الشيفت *</label>
+                                <input asp-for="Shift" class="form-control" placeholder="مثال: صباحي، مسائي، ليلي" />
+                                <span asp-validation-for="Shift" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Salary" class="form-label">الراتب</label>
+                                <input asp-for="Salary" type="number" step="0.01" class="form-control" placeholder="الراتب الشهري" />
+                                <span asp-validation-for="Salary" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="HireDate" class="form-label">تاريخ التعيين</label>
+                                <input asp-for="HireDate" type="date" class="form-control" />
+                                <span asp-validation-for="HireDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="Notes" class="form-label">ملاحظات</label>
+                                <textarea asp-for="Notes" class="form-control" rows="3" placeholder="ملاحظات إضافية عن الموظف"></textarea>
+                                <span asp-validation-for="Notes" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                                    <label asp-for="IsActive" class="form-check-label">
+                                        الموظف نشط
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-action="Index" class="btn btn-secondary">العودة للقائمة</a>
+                                    <button type="submit" class="btn btn-primary">حفظ الموظف</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Set today's date as default for hire date
+            var today = new Date().toISOString().split('T')[0];
+            $('#HireDate').val(today);
+            
+            // Auto-format phone numbers
+            $('#PhoneNumber, #AdditionalPhone').on('input', function() {
+                var value = $(this).val().replace(/\D/g, '');
+                $(this).val(value);
+            });
+        });
+    </script>
+}

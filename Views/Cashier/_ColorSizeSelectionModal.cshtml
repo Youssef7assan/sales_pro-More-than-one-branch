@@ -1,0 +1,106 @@
+@{
+    ViewData["Title"] = "اختيار اللون والمقاس";
+}
+
+<style>
+/* Custom styles for color/size selection modal */
+#colorSizeSelectionModal {
+    z-index: 1060 !important;
+}
+
+#colorSizeSelectionModal .modal-backdrop {
+    z-index: 1055 !important;
+}
+
+#colorSizeSelectionModal .modal-dialog {
+    z-index: 1060 !important;
+}
+
+/* Ensure modal is above other elements */
+.modal-backdrop {
+    z-index: 1055 !important;
+}
+
+/* Fix for modal backdrop issues */
+body.modal-open {
+    overflow: hidden !important;
+    padding-right: 0 !important;
+}
+
+/* Ensure form controls are clickable */
+#colorSizeSelectionModal .form-select {
+    pointer-events: auto !important;
+    z-index: 1061 !important;
+}
+
+#colorSizeSelectionModal .btn {
+    pointer-events: auto !important;
+    z-index: 1061 !important;
+}
+</style>
+
+<!-- Modal for Color and Size Selection -->
+<div class="modal fade" id="colorSizeSelectionModal" tabindex="-1" aria-labelledby="colorSizeSelectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="colorSizeSelectionModalLabel">🎨 اختيار اللون والمقاس</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="selectedColor" class="form-label">🎨 اللون:</label>
+                    <select class="form-select" id="selectedColor" required>
+                        <option value="">اختر اللون</option>
+                        <option value="أحمر">أحمر</option>
+                        <option value="أزرق">أزرق</option>
+                        <option value="أخضر">أخضر</option>
+                        <option value="أصفر">أصفر</option>
+                        <option value="برتقالي">برتقالي</option>
+                        <option value="بنفسجي">بنفسجي</option>
+                        <option value="وردي">وردي</option>
+                        <option value="بني">بني</option>
+                        <option value="أسود">أسود</option>
+                        <option value="أبيض">أبيض</option>
+                        <option value="رمادي">رمادي</option>
+                        <option value="ذهبي">ذهبي</option>
+                        <option value="فضي">فضي</option>
+                        <option value="نيون">نيون</option>
+                        <option value="متعدد الألوان">متعدد الألوان</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="selectedSize" class="form-label">📏 المقاس:</label>
+                    <select class="form-select" id="selectedSize" required>
+                        <option value="">اختر المقاس</option>
+                        <option value="32">32</option>
+                        <option value="33">33</option>
+                        <option value="34">34</option>
+                        <option value="35">35</option>
+                        <option value="36">36</option>
+                        <option value="37">37</option>
+                        <option value="38">38</option>
+                        <option value="39">39</option>
+                        <option value="40">40</option>
+                        <option value="41">41</option>
+                        <option value="42">42</option>
+                        <option value="43">43</option>
+                        <option value="44">44</option>
+                        <option value="S">S</option>
+                        <option value="M">M</option>
+                        <option value="L">L</option>
+                        <option value="XL">XL</option>
+                        <option value="XXL">XXL</option>
+                        <option value="XXXL">XXXL</option>
+                        <option value="واحد">واحد</option>
+                        <option value="متعدد المقاسات">متعدد المقاسات</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">❌ إلغاء</button>
+                <button type="button" class="btn btn-primary" id="confirmColorSize" onclick="handleColorSizeConfirm()">✅ تأكيد</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,207 @@
+@{
+    ViewData["Title"] = "إحصائيات العمال";
+    var totalEmployees = ViewBag.TotalEmployees as int? ?? 0;
+    var activeEmployees = ViewBag.ActiveEmployees as int? ?? 0;
+    var employeesByJobTitle = ViewBag.EmployeesByJobTitle as Dictionary<string, int> ?? new Dictionary<string, int>();
+    var employeesByShift = ViewBag.EmployeesByShift as Dictionary<string, int> ?? new Dictionary<string, int>();
+    var activeBranchId = ViewBag.ActiveBranchId as int?;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">إحصائيات العمال</h4>
+                        <a asp-action="Index" class="btn btn-outline-light">
+                            العودة لقائمة العمال
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h3 class="card-title">@totalEmployees</h3>
+                                    <p class="card-text">إجمالي العمال</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h3 class="card-title">@activeEmployees</h3>
+                                    <p class="card-text">العمال النشطين</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-dark">
+                                <div class="card-body text-center">
+                                    <h3 class="card-title">@(totalEmployees - activeEmployees)</h3>
+                                    <p class="card-text">العمال غير النشطين</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h3 class="card-title">@employeesByJobTitle.Count</h3>
+                                    <p class="card-text">عدد الوظائف</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Employees by Job Title -->
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">توزيع العمال حسب الوظيفة</h5>
+                                </div>
+                                <div class="card-body">
+                                    @if (employeesByJobTitle.Any())
+                                    {
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>الوظيفة</th>
+                                                        <th>عدد العمال</th>
+                                                        <th>النسبة</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in employeesByJobTitle.OrderByDescending(x => x.Value))
+                                                    {
+                                                        var percentage = totalEmployees > 0 ? (item.Value * 100.0 / totalEmployees) : 0;
+                                                        <tr>
+                                                            <td>@item.Key</td>
+                                                            <td>
+                                                                <span class="badge bg-primary">@item.Value</span>
+                                                            </td>
+                                                            <td>
+                                                                <div class="progress" style="height: 20px;">
+                                                                    <div class="progress-bar" role="progressbar" 
+                                                                         style="width: @percentage.ToString("F1")%" 
+                                                                         aria-valuenow="@percentage" 
+                                                                         aria-valuemin="0" 
+                                                                         aria-valuemax="100">
+                                                                        @percentage.ToString("F1")%
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-center text-muted py-3">
+                                            <p>لا توجد بيانات متاحة</p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Employees by Shift -->
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">توزيع العمال حسب الشيفت</h5>
+                                </div>
+                                <div class="card-body">
+                                    @if (employeesByShift.Any())
+                                    {
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>الشيفت</th>
+                                                        <th>عدد العمال</th>
+                                                        <th>النسبة</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in employeesByShift.OrderByDescending(x => x.Value))
+                                                    {
+                                                        var percentage = totalEmployees > 0 ? (item.Value * 100.0 / totalEmployees) : 0;
+                                                        <tr>
+                                                            <td>@item.Key</td>
+                                                            <td>
+                                                                <span class="badge bg-secondary">@item.Value</span>
+                                                            </td>
+                                                            <td>
+                                                                <div class="progress" style="height: 20px;">
+                                                                    <div class="progress-bar bg-secondary" role="progressbar" 
+                                                                         style="width: @percentage.ToString("F1")%" 
+                                                                         aria-valuenow="@percentage" 
+                                                                         aria-valuemin="0" 
+                                                                         aria-valuemax="100">
+                                                                        @percentage.ToString("F1")%
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-center text-muted py-3">
+                                            <p>لا توجد بيانات متاحة</p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">إجراءات سريعة</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3 mb-2">
+                                            <a asp-action="Create" class="btn btn-primary w-100">
+                                                إضافة موظف جديد
+                                            </a>
+                                        </div>
+                                        <div class="col-md-3 mb-2">
+                                            <a asp-action="Index" class="btn btn-info w-100">
+                                                عرض جميع العمال
+                                            </a>
+                                        </div>
+                                        <div class="col-md-3 mb-2">
+                                            <a asp-action="Index" asp-route-jobTitle="كاشير" class="btn btn-success w-100">
+                                                عمال الكاشير
+                                            </a>
+                                        </div>
+                                        <div class="col-md-3 mb-2">
+                                            <a asp-action="Index" asp-route-shift="صباحي" class="btn btn-warning w-100">
+                                                الشيفت الصباحي
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

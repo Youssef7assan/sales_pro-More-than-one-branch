@@ -1,0 +1,184 @@
+@{
+    ViewData["Title"] = "مقارنة الفروع";
+    var comparison = ViewData["BranchesComparison"] as List<PesticideShop.Controllers.BranchComparison>;
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-chart-bar me-2 text-primary"></i>
+                        مقارنة الفروع
+                    </h2>
+                    <p class="text-muted mb-0">مقارنة شاملة لأداء جميع فروع الشركة</p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index", "CompanyDashboard")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-right me-1"></i>
+                        العودة للوحة التحكم
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Branches Comparison Table -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-table me-2 text-info"></i>
+                        جدول مقارنة الفروع
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (comparison?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>الفرع</th>
+                                        <th>مبيعات الشهر الحالي</th>
+                                        <th>مبيعات الشهر الماضي</th>
+                                        <th>نسبة النمو</th>
+                                        <th>المنتجات</th>
+                                        <th>العملاء</th>
+                                        <th>الفواتير</th>
+                                        <th>منتجات قليلة المخزون</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var branch in comparison)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-primary bg-opacity-10 rounded-2 p-2 me-2">
+                                                        <i class="fas fa-building text-primary"></i>
+                                                    </div>
+                                                    <span class="fw-medium">@branch.BranchName</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="text-success fw-bold">@branch.ThisMonthSales.ToString("N0") جنيه</span>
+                                            </td>
+                                            <td>
+                                                <span class="text-muted">@branch.LastMonthSales.ToString("N0") جنيه</span>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    var growthClass = branch.GrowthPercentage >= 0 ? "text-success" : "text-danger";
+                                                    var growthIcon = branch.GrowthPercentage >= 0 ? "fas fa-arrow-up" : "fas fa-arrow-down";
+                                                }
+                                                <span class="@growthClass">
+                                                    <i class="@growthIcon me-1"></i>
+                                                    @Math.Abs(branch.GrowthPercentage).ToString("F1")%
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@branch.TotalProducts</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-warning">@branch.TotalCustomers</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success">@branch.TotalInvoices</span>
+                                            </td>
+                                            <td>
+                                                @if (branch.LowStockProducts > 0)
+                                                {
+                                                    <span class="badge bg-danger">@branch.LowStockProducts</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">0</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-bar text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="text-muted mt-3">لا توجد بيانات متاحة</h5>
+                            <p class="text-muted">لم يتم العثور على بيانات مقارنة للفروع</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Summary Cards -->
+    @if (comparison?.Any() == true)
+    {
+        <div class="row g-4 mt-4">
+            <!-- Best Performing Branch -->
+            <div class="col-xl-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="bg-warning bg-opacity-10 rounded-3 p-4 mb-3 d-inline-block">
+                            <i class="fas fa-trophy text-warning" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h5 class="text-warning mb-2">أفضل فرع أداءً</h5>
+                        <h4 class="text-primary mb-1">@comparison.First().BranchName</h4>
+                        <p class="text-muted mb-0">@comparison.First().ThisMonthSales.ToString("N0") جنيه</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Company Sales -->
+            <div class="col-xl-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="bg-success bg-opacity-10 rounded-3 p-4 mb-3 d-inline-block">
+                            <i class="fas fa-chart-line text-success" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h5 class="text-success mb-2">إجمالي مبيعات الشركة</h5>
+                        <h4 class="text-primary mb-1">@comparison.Sum(b => b.ThisMonthSales).ToString("N0") جنيه</h4>
+                        <p class="text-muted mb-0">هذا الشهر</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Average Growth -->
+            <div class="col-xl-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="bg-info bg-opacity-10 rounded-3 p-4 mb-3 d-inline-block">
+                            <i class="fas fa-percentage text-info" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h5 class="text-info mb-2">متوسط النمو</h5>
+                        <h4 class="text-primary mb-1">@comparison.Average(b => b.GrowthPercentage).ToString("F1")%</h4>
+                        <p class="text-muted mb-0">جميع الفروع</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Add hover effects to table rows
+            $('.table tbody tr').hover(
+                function() {
+                    $(this).addClass('table-active');
+                },
+                function() {
+                    $(this).removeClass('table-active');
+                }
+            );
+        });
+    </script>
+}

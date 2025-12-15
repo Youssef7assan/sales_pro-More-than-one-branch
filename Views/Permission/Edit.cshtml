@@ -1,0 +1,441 @@
+@model PesticideShop.Controllers.EditUserPermissionViewModel
+
+@{
+    ViewData["Title"] = "تعديل صلاحيات المستخدم";
+}
+
+<div class="page-container">
+    <!-- Enhanced Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>✏️ تعديل صلاحيات المستخدم</h1>
+                <p>تعديل صلاحيات المستخدم: @Model.UserName</p>
+            </div>
+            <div class="header-actions">
+                <a asp-action="Index" class="action-button secondary">
+                    ← العودة إلى قائمة المستخدمين
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-card">
+            <div class="card-header">
+                <h3>👤 معلومات المستخدم</h3>
+            </div>
+            <div class="card-content">
+                <form asp-action="Edit" method="post" id="editPermissionForm">
+                    <input type="hidden" asp-for="UserId" />
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">اسم المستخدم</label>
+                                <input type="text" class="form-control" value="@Model.UserName" readonly />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">البريد الإلكتروني</label>
+                                <input type="text" class="form-control" value="@Model.Email" readonly />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="UserType" class="form-label">نوع المستخدم</label>
+                        <select asp-for="UserType" class="form-select" id="userTypeSelect">
+                            @if (await Component.InvokeAsync("UserRole", new { allowedRoles = "SuperAdmin" }) != null)
+                            {
+                                <option value="@PesticideShop.Models.BranchUserType.SuperAdmin">مدير عام</option>
+                            }
+                            @{
+                                var branchManagerAccess = await Component.InvokeAsync("UserRole", new { allowedRoles = "SuperAdmin,BranchManager" });
+                                if (branchManagerAccess != null)
+                                {
+                                    <option value="@PesticideShop.Models.BranchUserType.BranchManager">مدير فرع</option>
+                                }
+                            }
+                            <option value="@PesticideShop.Models.BranchUserType.Cashier">كاشير</option>
+                            <option value="@PesticideShop.Models.BranchUserType.Accountant">محاسب</option>
+                            <option value="@PesticideShop.Models.BranchUserType.Supervisor">مشرف</option>
+                            <option value="@PesticideShop.Models.BranchUserType.RegularUser">مستخدم عادي</option>
+                        </select>
+                        <span asp-validation-for="UserType" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الفروع المتاحة</label>
+                        <div class="branches-selection">
+                            @for (int i = 0; i < Model.AvailableBranches.Count; i++)
+                            {
+                                <div class="branch-checkbox">
+                                    <input type="checkbox" 
+                                           name="SelectedBranchIds" 
+                                           value="@Model.AvailableBranches[i].Value"
+                                           id="branch_@i"
+                                           @(Model.AvailableBranches[i].Selected ? "checked" : "") />
+                                    <label for="branch_@i" class="branch-label">
+                                        @Model.AvailableBranches[i].Text
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="action-button success">
+                            ✅ حفظ التغييرات
+                        </button>
+                        <a asp-action="Index" class="action-button secondary">
+                            ❌ إلغاء
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Permission Information Card -->
+    <div class="form-section">
+        <div class="form-card">
+            <div class="card-header">
+                <h3>🔐 معلومات الصلاحيات</h3>
+            </div>
+            <div class="card-content">
+                <div class="permission-info">
+                    <div class="permission-type" id="permissionInfo">
+                        <!-- Permission information will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Enhanced styling for the edit permission form */
+    .form-section {
+        margin-bottom: 2rem;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        padding: 1.5rem;
+        border-bottom: none;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .card-content {
+        padding: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .form-control[readonly] {
+        background-color: #f8f9fa;
+        opacity: 0.7;
+    }
+
+    .branches-selection {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1rem;
+    }
+
+    .branch-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .branch-checkbox:hover {
+        background-color: #f8f9fa;
+    }
+
+    .branch-checkbox input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #007bff;
+    }
+
+    .branch-label {
+        font-weight: 500;
+        color: #495057;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    .action-button.success {
+        background: linear-gradient(135deg, #28a745, #34ce57);
+        color: white;
+    }
+
+    .action-button.success:hover {
+        background: linear-gradient(135deg, #218838, #28a745);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40,167,69,0.3);
+    }
+
+    .action-button.secondary {
+        background: linear-gradient(135deg, #6c757d, #868e96);
+        color: white;
+    }
+
+    .action-button.secondary:hover {
+        background: linear-gradient(135deg, #5a6268, #6c757d);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(108,117,125,0.3);
+    }
+
+    .permission-info {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #007bff;
+    }
+
+    .permission-type {
+        color: #495057;
+        line-height: 1.6;
+    }
+
+    .permission-type h4 {
+        color: #007bff;
+        margin-bottom: 1rem;
+    }
+
+    .permission-type ul {
+        margin: 0;
+        padding-right: 1.5rem;
+    }
+
+    .permission-type li {
+        margin-bottom: 0.5rem;
+        color: #6c757d;
+    }
+
+    /* Header styling */
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        border-radius: 12px;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .header-title h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .header-title p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+
+    .header-actions .action-button {
+        margin-left: 0;
+    }
+
+    /* Responsive design */
+    @@media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .action-button {
+            width: 100%;
+        }
+
+        .branches-selection {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const userTypeSelect = document.getElementById('userTypeSelect');
+    const permissionInfo = document.getElementById('permissionInfo');
+    
+    // Permission descriptions for each user type
+    const permissionDescriptions = {
+        '@PesticideShop.Models.BranchUserType.SuperAdmin': {
+            title: 'مدير عام - جميع الصلاحيات',
+            description: 'لديه جميع الصلاحيات في النظام بما في ذلك:',
+            permissions: [
+                'إدارة جميع الفروع',
+                'إدارة المستخدمين والصلاحيات',
+                'إدارة المنتجات والعملاء',
+                'إدارة الفواتير والمعاملات',
+                'إدارة النقل بين الفروع',
+                'عرض جميع التقارير',
+                'إعدادات النظام'
+            ]
+        },
+        '@PesticideShop.Models.BranchUserType.BranchManager': {
+            title: 'مدير الفرع - صلاحيات الفرع',
+            description: 'لديه جميع الصلاحيات في الفرع المحدد له:',
+            permissions: [
+                'إدارة منتجات الفرع',
+                'إدارة عملاء الفرع',
+                'إدارة فواتير الفرع',
+                'إدارة عمال الفرع',
+                'إنشاء وعرض النقل',
+                'عرض تقارير الفرع',
+                'إدارة المستخدمين في الفرع'
+            ]
+        },
+        '@PesticideShop.Models.BranchUserType.Cashier': {
+            title: 'كاشير - صلاحيات البيع',
+            description: 'لديه صلاحيات محدودة للعمل في الكاشير:',
+            permissions: [
+                'عرض المنتجات',
+                'إنشاء الفواتير',
+                'تعديل الفواتير',
+                'إلغاء الفواتير',
+                'إدارة العملاء (عرض وإنشاء)',
+                'عرض تقارير المبيعات'
+            ]
+        },
+        '@PesticideShop.Models.BranchUserType.Accountant': {
+            title: 'محاسب - صلاحيات مالية',
+            description: 'لديه صلاحيات للعمل المالي:',
+            permissions: [
+                'عرض المنتجات',
+                'عرض العملاء',
+                'إدارة الفواتير (تعديل وحذف)',
+                'إلغاء الفواتير',
+                'عرض جميع التقارير المالية',
+                'عرض تقارير المخزون'
+            ]
+        },
+        '@PesticideShop.Models.BranchUserType.Supervisor': {
+            title: 'مشرف - صلاحيات إشرافية',
+            description: 'لديه صلاحيات إشرافية محدودة:',
+            permissions: [
+                'إدارة المنتجات (عرض وإنشاء وتعديل)',
+                'إدارة العملاء (عرض وإنشاء وتعديل)',
+                'إدارة الفواتير (عرض وإنشاء وتعديل)',
+                'عرض العمال',
+                'إنشاء النقل',
+                'عرض التقارير الأساسية'
+            ]
+        },
+        '@PesticideShop.Models.BranchUserType.RegularUser': {
+            title: 'مستخدم عادي - صلاحيات محدودة',
+            description: 'لديه صلاحيات عرض فقط:',
+            permissions: [
+                'عرض المنتجات',
+                'عرض العملاء',
+                'عرض الفواتير',
+                'عرض النقل',
+                'عرض التقارير الأساسية'
+            ]
+        }
+    };
+
+    function updatePermissionInfo() {
+        const selectedType = userTypeSelect.value;
+        const info = permissionDescriptions[selectedType];
+        
+        if (info) {
+            permissionInfo.innerHTML = `
+                <h4>${info.title}</h4>
+                <p>${info.description}</p>
+                <ul>
+                    ${info.permissions.map(permission => `<li>${permission}</li>`).join('')}
+                </ul>
+            `;
+        }
+    }
+
+    // Update permission info when user type changes
+    userTypeSelect.addEventListener('change', updatePermissionInfo);
+    
+    // Initial load
+    updatePermissionInfo();
+});
+</script>
