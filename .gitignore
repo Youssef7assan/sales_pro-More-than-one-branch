@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local database and key material (never commit)
+app.db
+*.db-shm
+*.db-wal
+DataProtectionKeys/
